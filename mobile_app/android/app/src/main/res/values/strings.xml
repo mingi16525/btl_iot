@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_pump_on">Tưới cây 5 giây</string>
+    <string name="shortcut_fan_on">Bật quạt vườn</string>
+    <string name="shortcut_led_on">Bật đèn quang hợp</string>
+</resources>
