@@ -1,0 +1,137 @@
+openapi: 3.0.3
+info:
+  title: Smart Garden IoT — Gemini Assistant API
+  version: "1.0.0"
+  description: >
+    Đặc tả OpenAPI cho phép Trợ lý ảo Gemini đọc cảm biến, điều khiển bơm/quạt/đèn
+    và cập nhật ngưỡng tự động của mô hình Vườn Thông Minh IoT.
+servers:
+  - url: https://iot.mlem.food
+    description: Production Server (Cloudflare Tunnel)
+  - url: http://192.168.1.146:8910
+    description: Local Ubuntu Server (LAN)
+
+paths:
+  /api/status:
+    get:
+      operationId: getGardenStatus
+      summary: Lấy trạng thái cảm biến và thiết bị hiện tại
+      parameters:
+        - name: device_id
+          in: query
+          required: false
+          schema:
+            type: string
+            default: garden_01
+      responses:
+        "200":
+          description: Trạng thái hiện tại của vườn
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /api/control:
+    post:
+      operationId: controlGardenDevice
+      summary: Điều khiển bơm, quạt, đèn và chế độ AUTO/MANUAL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                device_id:
+                  type: string
+                  default: garden_01
+                pump:
+                  type: boolean
+                fan:
+                  type: boolean
+                led:
+                  type: boolean
+                mode:
+                  type: string
+                  enum: [AUTO, MANUAL]
+                duration_s:
+                  type: integer
+                  minimum: 1
+                  maximum: 60
+                source:
+                  type: string
+                  default: gemini_assistant
+      responses:
+        "200":
+          description: Đã gửi lệnh điều khiển tới ESP32
+
+  /api/config:
+    post:
+      operationId: updateGardenThresholds
+      summary: Cập nhật ngưỡng tự động (AUTO)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                device_id:
+                  type: string
+                  default: garden_01
+                mode:
+                  type: string
+                  enum: [AUTO, MANUAL]
+                soil_dry_pct:
+                  type: integer
+                  minimum: 5
+                  maximum: 95
+                soil_wet_pct:
+                  type: integer
+                  minimum: 10
+                  maximum: 100
+                temp_high_c:
+                  type: number
+                  minimum: 15.0
+                  maximum: 60.0
+                temp_low_c:
+                  type: number
+                  minimum: 10.0
+                  maximum: 55.0
+                source:
+                  type: string
+                  default: gemini_assistant
+      responses:
+        "200":
+          description: Đã lưu và đồng bộ ngưỡng xuống ESP32
+
+  /api/history:
+    get:
+      operationId: getGardenHistory
+      summary: Lấy lịch sử cảm biến theo số giờ gần nhất
+      parameters:
+        - name: device_id
+          in: query
+          required: false
+          schema:
+            type: string
+            default: garden_01
+        - name: hours
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 24
+            minimum: 1
+            maximum: 168
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 120
+            minimum: 10
+            maximum: 500
+      responses:
+        "200":
+          description: Danh sách lịch sử cảm biến

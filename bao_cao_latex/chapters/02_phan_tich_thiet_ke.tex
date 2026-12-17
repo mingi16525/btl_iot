@@ -1,0 +1,154 @@
+\chapter{Phân tích yêu cầu và thiết kế hệ thống}
+
+\section{Phân tích yêu cầu hệ thống}
+
+Từ mục tiêu bài toán đặt ra ở Chương~1, hệ thống Vườn Thông Minh IoT cần đáp ứng đầy đủ các yêu cầu chức năng và phi chức năng được tổng hợp tại Bảng~\ref{tab:system_reqs}.
+
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Tổng hợp yêu cầu chức năng và phi chức năng của hệ thống}
+    \label{tab:system_reqs}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.3cm} X}
+        \toprule
+        \textbf{Nhóm yêu cầu} & \textbf{Mô tả chi tiết} \\
+        \midrule
+        Thu thập dữ liệu môi trường & Đọc định kỳ nhiệt độ không khí, độ ẩm không khí (DHT11) và độ ẩm đất (ADC1, lọc trung bình 8 mẫu) mỗi 2 giây; hiển thị tức thời tại chỗ trên 2 màn hình OLED 128$\times$64. \\
+        \addlinespace[2pt]
+        Điều khiển tự động (\texttt{AUTO}) & Tự động bật/tắt máy bơm nước theo ngưỡng độ ẩm đất (mặc định $< 35\%$ bật, $\ge 65\%$ tắt) và bật/tắt quạt tản nhiệt theo ngưỡng nhiệt độ (mặc định $> 32{,}0^\circ$C bật, $\le 29{,}0^\circ$C tắt) theo cơ chế vùng trễ Hysteresis; hoạt động độc lập tại ESP32 kể cả khi mất mạng. \\
+        \addlinespace[2pt]
+        Điều khiển thủ công (\texttt{MANUAL}) & Cho phép bật/tắt từ xa máy bơm (kèm tùy chọn tưới hẹn giờ 5 giây hoặc tối đa 60 giây), quạt tản nhiệt, cụm 2 LED quang hợp và thay đổi ngưỡng \texttt{AUTO} đồng bộ từ Web Dashboard hoặc ứng dụng Android. \\
+        \addlinespace[2pt]
+        Cấu hình Wi-Fi không cần nạp lại code & Lưu thông tin Wi-Fi vào bộ nhớ Flash NVS; tự động quét mạng 2.4GHz và phát điểm truy cập Captive Portal (\texttt{SmartGarden\_Setup}, \texttt{192.168.4.1}) nếu chưa có Wi-Fi hoặc mất mạng quá 60 giây. \\
+        \addlinespace[2pt]
+        Điều khiển giọng nói Gemini & Hỗ trợ ra lệnh bằng giọng nói tiếng Việt qua Google Assistant / Gemini Routine (Deep Link \texttt{smartgarden://control?...}) và cung cấp bộ đặc tả Function Calling (\texttt{openapi\_gemini.yaml}) cho Gemini API. \\
+        \addlinespace[2pt]
+        Phi chức năng cốt lõi & Độ trễ đồng bộ lệnh thấp ($< 1$ giây qua WebSocket song công); an toàn phần cứng (giới hạn bơm tối đa 30 giây tại ESP32 và hẹn giờ dự phòng phía Server, tách nguồn 5V--5A cho tải cảm); bảo mật truyền tải TLS/WSS qua Cloudflare Tunnel và xác thực \texttt{DEVICE\_TOKEN}. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Kiến trúc tổng thể hệ thống}
+
+\subsection{Sơ đồ kiến trúc 4 tầng}
+
+Hệ thống được thiết kế theo mô hình kiến trúc IoT phân tầng (4 tầng) tách biệt rõ trách nhiệm giữa phần cứng biên, hạ tầng truyền thông, máy chủ xử lý -- lưu trữ và các kênh tương tác người dùng (Hình~\ref{fig:architecture}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/fig_2_1_kien_truc_tong_the.png}
+    \caption{Sơ đồ kiến trúc tổng thể 4 tầng của hệ thống Vườn Thông Minh IoT}
+    \label{fig:architecture}
+\end{figure}
+
+\subsection{Chức năng các thành phần trong hệ thống}
+
+Bảng~\ref{tab:modules} trình bày chi tiết vai trò và trách nhiệm của từng khối chức năng trong kiến trúc 4 tầng.
+
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Chức năng chính của các thành phần trong hệ thống Vườn Thông Minh IoT}
+    \label{tab:modules}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.5cm} X}
+        \toprule
+        \textbf{Thành phần / Module} & \textbf{Chức năng chính} \\
+        \midrule
+        Tầng thiết bị biên (ESP32 Firmware) & Thu thập dữ liệu cảm biến DHT11 và độ ẩm đất ADC1; hiển thị trực tiếp trên 2 màn OLED; thực thi vòng lặp \texttt{AUTO} Hysteresis, giới hạn bơm an toàn; quản lý Wi-Fi Flash NVS và Captive Portal. \\
+        \addlinespace[2pt]
+        Cloudflare Tunnel (\texttt{cloudflared}) & Tạo đường hầm bảo mật từ máy chủ nội bộ (cổng \texttt{8910}) ra tên miền công khai \texttt{https://iot.mlem.food} với chứng chỉ TLS/HTTPS/WSS tự động mà không cần mở port router hay IP tĩnh. \\
+        \addlinespace[2pt]
+        FastAPI Server \& ConnectionHub & Duy trì đồng thời các kết nối WebSocket với ESP32 (\texttt{/ws/esp32}) và nhiều client (\texttt{/ws/client}); cung cấp REST API điều khiển, cấu hình, tra cứu lịch sử và phân phối tệp APK Android. \\
+        \addlinespace[2pt]
+        SQLite Database (\texttt{smart\_garden.db}) & Lưu trữ bền vững trạng thái mới nhất của thiết bị (\texttt{device\_state}), chuỗi thời gian lịch sử cảm biến (\texttt{sensor\_logs}) và nhật ký toàn bộ thao tác điều khiển (\texttt{command\_logs}). \\
+        \addlinespace[2pt]
+        Web Dashboard (\texttt{static/index.html}) & Giao diện web đơn trang (HTML + Tailwind CSS + Chart.js) cập nhật số liệu tức thời, điều khiển thiết bị, vẽ biểu đồ biến thiên và cấu hình ngưỡng tự động trên mọi trình duyệt. \\
+        \addlinespace[2pt]
+        Flutter Android App \& Gemini AI & Ứng dụng Android cài đặt trực tiếp từ tệp \texttt{VuonThongMinh\_IoT.apk}, đồng bộ WebSocket, lắng nghe Deep Link \texttt{smartgarden://control?...} và tích hợp lệnh giọng nói trợ lý ảo Gemini. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Luồng dữ liệu và giao thức truyền thông}
+
+\subsection{Biểu đồ tuần tự trao đổi dữ liệu}
+
+Khác với phương pháp hỏi vòng (HTTP Polling) gây lãng phí băng thông và trễ phản hồi, hệ thống sử dụng kết nối \textbf{WebSocket song công (Full-Duplex)} duy trì liên tục giữa ESP32 và Backend, kết hợp REST API cho các yêu cầu điều khiển từ phía người dùng và trợ lý ảo. Hình~\ref{fig:sequence} minh họa hai luồng vận hành cốt lõi của toàn hệ thống.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/fig_2_2_luong_du_lieu_va_dieu_khien.png}
+    \caption{Biểu đồ tuần tự luồng Telemetry thời gian thực và luồng điều khiển từ xa / Gemini}
+    \label{fig:sequence}
+\end{figure}
+
+\subsection{Hợp đồng gói tin JSON}
+
+Mọi dữ liệu trao đổi giữa ESP32, Backend và Client đều tuân thủ định dạng JSON chuẩn hóa gồm bốn loại bản tin chính:
+
+\begin{itemize}
+    \item \textbf{Bản tin \texttt{telemetry} (ESP32 $\rightarrow$ Server, chu kỳ 2 giây):} Mang các thông số \texttt{temp}, \texttt{hum}, \texttt{soil\_raw}, \texttt{soil\_pct}, \texttt{mode}, \texttt{uptime\_s} và trạng thái ba thiết bị chấp hành trong đối tượng \texttt{relays}.
+    \item \textbf{Bản tin \texttt{command} (Server $\rightarrow$ ESP32):} Chứa mã định danh lệnh \texttt{cmd\_id}, nguồn phát lệnh \texttt{source} (\texttt{web}, \texttt{mobile\_app}, \texttt{gemini\_deeplink}, \texttt{server\_timer}) và đối tượng \texttt{payload} chỉ định trạng thái \texttt{pump}, \texttt{fan}, \texttt{led}, \texttt{mode} và \texttt{duration\_s}.
+    \item \textbf{Bản tin \texttt{config} (Server $\rightarrow$ ESP32):} Tự động gửi ngay khi ESP32 vừa kết nối lại hoặc khi người dùng cập nhật ngưỡng, giúp đồng bộ chế độ vận hành và bốn ngưỡng \texttt{soil\_dry\_pct}, \texttt{soil\_wet\_pct}, \texttt{temp\_high\_c}, \texttt{temp\_low\_c}.
+    \item \textbf{Bản tin \texttt{ack} (ESP32 $\rightarrow$ Server):} Xác nhận ESP32 đã nhận và thực thi thành công \texttt{cmd\_id}, ngay sau đó kèm một gói \texttt{telemetry} cập nhật trạng thái mới nhất về các giao diện.
+\end{itemize}
+
+\begin{lstlisting}[style=jsonstyle, caption={Ví dụ định dạng gói tin Telemetry và Command trao đổi qua WebSocket}]
+// 1) ESP32 -> Server (Telemetry dinh ky 2 giay)
+{
+  "type": "telemetry", "device_id": "garden_01",
+  "temp": 29.4, "hum": 68.0, "soil_raw": 2392, "soil_pct": 48,
+  "mode": "AUTO", "uptime_s": 1420,
+  "relays": { "pump": false, "fan": false, "led": true }
+}
+
+// 2) Server -> ESP32 (Lenh tuoi cay 5 giay tu Gemini Deep Link)
+{
+  "type": "command", "cmd_id": "cmd_1734452010512",
+  "source": "gemini_deeplink", "action": "set_device",
+  "payload": { "pump": true, "duration_s": 5, "mode": "MANUAL" }
+}
+\end{lstlisting}
+
+\section{Lưu đồ trạng thái Firmware và cơ chế điều khiển tự động}
+
+Một ưu điểm thiết kế quan trọng của hệ thống là tính \textbf{tự chủ tại biên (Edge Autonomy)}: vòng lặp đọc cảm biến, điều khiển \texttt{AUTO} theo vùng trễ Hysteresis và bộ giám sát bảo vệ quá thời gian máy bơm được tách hoàn toàn khỏi trạng thái mạng Internet. Nhờ đó, ngay cả khi mất kết nối Wi-Fi hoặc ESP32 đang phát Captive Portal để chờ cấu hình mạng mới, cây trồng vẫn tiếp tục được chăm sóc và bảo vệ an toàn (Hình~\ref{fig:firmware_flow}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/fig_2_3_may_trang_thai_wifi_va_auto.png}
+    \caption{Lưu đồ quản lý kết nối Wi-Fi (Flash NVS / Captive Portal) và vòng lặp điều khiển tự động trên ESP32}
+    \label{fig:firmware_flow}
+\end{figure}
+
+\section{Môi trường triển khai và công nghệ sử dụng}
+
+Bảng~\ref{tab:tech_stack} tổng hợp toàn bộ nền tảng phần cứng, ngôn ngữ lập trình, thư viện và công cụ triển khai được sử dụng trong đề tài.
+
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Tổng hợp công nghệ và nền tảng sử dụng trong hệ thống}
+    \label{tab:tech_stack}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{3.0cm} X}
+        \toprule
+        \textbf{Công nghệ / Linh kiện} & \textbf{Phiên bản / Loại} & \textbf{Vai trò trong hệ thống} \\
+        \midrule
+        ESP32 NodeMCU-32S & 38-pin, Wi-Fi 2.4GHz & Vi điều khiển trung tâm thu thập cảm biến, điều khiển Relay/LED/OLED và giao tiếp WebSocket SSL. \\
+        \addlinespace[2pt]
+        Arduino Framework (C++) & ESP32 Core, ArduinoJson v7 & Lập trình Firmware tích hợp \texttt{Adafruit\_SSD1306}, \texttt{DHT}, \texttt{WebSocketsClient}, \texttt{Preferences}. \\
+        \addlinespace[2pt]
+        Python \& FastAPI & Python 3.12+, FastAPI $\ge 0.115$ & Xây dựng máy chủ bất đồng bộ (\texttt{uvicorn}), quản lý WebSocket ConnectionHub và REST API cổng \texttt{8910}. \\
+        \addlinespace[2pt]
+        SQLite 3 & Tích hợp chuẩn Python & Lưu trữ nhẹ, không cần dịch vụ DB rời cho trạng thái thiết bị, lịch sử cảm biến và nhật ký lệnh. \\
+        \addlinespace[2pt]
+        Cloudflare Tunnel & \texttt{cloudflared} & Phơi bày dịch vụ nội bộ ra tên miền \texttt{https://iot.mlem.food} với mã hóa TLS/WSS. \\
+        \addlinespace[2pt]
+        HTML5 / Tailwind / Chart.js & Chart.js 4.4.3 & Xây dựng Web Dashboard thời gian thực tương thích máy tính và điện thoại. \\
+        \addlinespace[2pt]
+        Flutter \& Dart & Dart SDK \^{}3.12.2 & Phát triển ứng dụng Android Material 3 (\texttt{web\_socket\_channel}, \texttt{http}, \texttt{app\_links}, \texttt{shared\_preferences}). \\
+        \addlinespace[2pt]
+        Google Gemini / Assistant & Deep Link \& Gemini 2.5 Flash & Điều khiển vườn bằng giọng nói tiếng Việt qua Routine Deep Link và đặc tả OpenAPI Function Calling. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}

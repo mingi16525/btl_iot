@@ -1,0 +1,39 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+\input{preamble}
+
+\begin{document}
+
+% Trang bia
+\pagenumbering{Alph}
+\input{chapters/00_cover}
+
+% Phan mo dau (danh so La Ma)
+\pagenumbering{roman}
+\input{chapters/00_preface}
+
+\tableofcontents
+\clearpage
+
+\phantomsection
+\addcontentsline{toc}{chapter}{\listfigurename}
+\listoffigures
+\clearpage
+
+\phantomsection
+\addcontentsline{toc}{chapter}{\listtablename}
+\listoftables
+\clearpage
+
+% Noi dung chinh (danh so A-rap)
+\pagenumbering{arabic}
+\input{chapters/01_gioi_thieu}
+\input{chapters/02_phan_tich_thiet_ke}
+\input{chapters/03_phan_cung_va_firmware}
+\input{chapters/04_backend_va_web_dashboard}
+\input{chapters/05_mobile_app_va_gemini}
+\input{chapters/06_kiem_thu_va_danh_gia}
+\input{chapters/07_ket_luan}
+\input{chapters/99_references}
+
+\end{document}

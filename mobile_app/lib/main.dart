@@ -12,6 +12,201 @@ void main() {
   runApp(const SmartGardenApp());
 }
 
+/// Kiểm tra URI có phải lệnh điều khiển hợp lệ hay không:
+/// - Custom scheme: smartgarden://control?...
+/// - Verified Android App Link: https://iot.mlem.food/control?... (hoặc host của serverUrl)
+bool isSmartGardenControlUri(
+  Uri uri, {
+  String serverUrl = 'https://iot.mlem.food',
+}) {
+  final scheme = uri.scheme.toLowerCase();
+  final host = uri.host.toLowerCase();
+
+  if (scheme == 'smartgarden' && host == 'control') {
+    return true;
+  }
+
+  if ((scheme == 'https' || scheme == 'http') &&
+      (uri.path == '/control' || uri.path.startsWith('/control/'))) {
+    final configuredHost = Uri.tryParse(serverUrl)?.host.toLowerCase();
+    return host == 'iot.mlem.food' ||
+        (configuredHost != null &&
+            configuredHost.isNotEmpty &&
+            host == configuredHost);
+  }
+
+  return false;
+}
+
+/// Phân tích tham số `feature` từ Google Assistant App Actions / shortcuts.xml / ADB
+/// (ví dụ: `pump_on`, `fan_off`, `mode_auto`, hoặc tiếng Việt như `"bật máy bơm 10 giây"`).
+/// Trả về Map gồm `payload` (gửi lên /api/control) và `label` (hiển thị SnackBar), hoặc null nếu không khớp.
+Map<String, dynamic>? parseFeatureCommand(String rawFeature) {
+  final text = rawFeature.trim().toLowerCase();
+  if (text.isEmpty) return null;
+
+  // 1) Khớp trực tiếp các mã feature chuẩn từ shortcuts.xml / ADB
+  switch (text) {
+    case 'pump_on':
+    case 'water':
+    case 'water_plant':
+      return {
+        'payload': <String, dynamic>{
+          'pump': true,
+          'duration_s': 5,
+          'source': 'gemini_app_action',
+        },
+        'label': 'Bật Máy bơm (5s)',
+      };
+    case 'pump_off':
+    case 'stop_water':
+      return {
+        'payload': <String, dynamic>{
+          'pump': false,
+          'source': 'gemini_app_action',
+        },
+        'label': 'Tắt Máy bơm',
+      };
+    case 'fan_on':
+      return {
+        'payload': <String, dynamic>{
+          'fan': true,
+          'source': 'gemini_app_action',
+        },
+        'label': 'Bật Quạt tản nhiệt',
+      };
+    case 'fan_off':
+      return {
+        'payload': <String, dynamic>{
+          'fan': false,
+          'source': 'gemini_app_action',
+        },
+        'label': 'Tắt Quạt tản nhiệt',
+      };
+    case 'led_on':
+    case 'light_on':
+      return {
+        'payload': <String, dynamic>{
+          'led': true,
+          'source': 'gemini_app_action',
+        },
+        'label': 'Bật Đèn LED quang hợp',
+      };
+    case 'led_off':
+    case 'light_off':
+      return {
+        'payload': <String, dynamic>{
+          'led': false,
+          'source': 'gemini_app_action',
+        },
+        'label': 'Tắt Đèn LED quang hợp',
+      };
+    case 'mode_auto':
+    case 'auto':
+      return {
+        'payload': <String, dynamic>{
+          'mode': 'AUTO',
+          'source': 'gemini_app_action',
+        },
+        'label': 'Chế độ AUTO',
+      };
+    case 'mode_manual':
+    case 'manual':
+      return {
+        'payload': <String, dynamic>{
+          'mode': 'MANUAL',
+          'source': 'gemini_app_action',
+        },
+        'label': 'Chế độ MANUAL',
+      };
+  }
+
+  // 2) Khớp ngôn ngữ tự nhiên tiếng Việt / tiếng Anh từ OPEN_APP_FEATURE
+  final isOff = text.contains('tắt') ||
+      text.contains('tat') ||
+      text.contains('ngừng') ||
+      text.contains('dừng') ||
+      text.contains('off') ||
+      text.contains('stop');
+
+  if (text.contains('bơm') ||
+      text.contains('bom') ||
+      text.contains('tưới') ||
+      text.contains('tuoi') ||
+      text.contains('pump')) {
+    if (isOff) {
+      return {
+        'payload': <String, dynamic>{
+          'pump': false,
+          'source': 'gemini_app_action',
+        },
+        'label': 'Tắt Máy bơm',
+      };
+    }
+    final durMatch = RegExp(r'(\d+)').firstMatch(text);
+    var dur = 5;
+    if (durMatch != null) {
+      final parsed = int.tryParse(durMatch.group(1)!);
+      if (parsed != null && parsed >= 1 && parsed <= 60) {
+        dur = parsed;
+      }
+    }
+    return {
+      'payload': <String, dynamic>{
+        'pump': true,
+        'duration_s': dur,
+        'source': 'gemini_app_action',
+      },
+      'label': 'Bật Máy bơm (${dur}s)',
+    };
+  }
+
+  if (text.contains('quạt') || text.contains('quat') || text.contains('fan')) {
+    return {
+      'payload': <String, dynamic>{
+        'fan': !isOff,
+        'source': 'gemini_app_action',
+      },
+      'label': isOff ? 'Tắt Quạt tản nhiệt' : 'Bật Quạt tản nhiệt',
+    };
+  }
+
+  if (text.contains('đèn') ||
+      text.contains('den') ||
+      text.contains('led') ||
+      text.contains('light')) {
+    return {
+      'payload': <String, dynamic>{
+        'led': !isOff,
+        'source': 'gemini_app_action',
+      },
+      'label': isOff ? 'Tắt Đèn LED quang hợp' : 'Bật Đèn LED quang hợp',
+    };
+  }
+
+  if (text.contains('tự động') || text.contains('tu dong') || text.contains('auto')) {
+    return {
+      'payload': <String, dynamic>{
+        'mode': 'AUTO',
+        'source': 'gemini_app_action',
+      },
+      'label': 'Chế độ AUTO',
+    };
+  }
+
+  if (text.contains('thủ công') || text.contains('thu cong') || text.contains('manual')) {
+    return {
+      'payload': <String, dynamic>{
+        'mode': 'MANUAL',
+        'source': 'gemini_app_action',
+      },
+      'label': 'Chế độ MANUAL',
+    };
+  }
+
+  return null;
+}
+
 class SmartGardenApp extends StatelessWidget {
   const SmartGardenApp({super.key});
 
@@ -44,6 +239,8 @@ class GardenHomePage extends StatefulWidget {
 
 class _GardenHomePageState extends State<GardenHomePage> {
   static const String _defaultServerUrl = 'https://iot.mlem.food';
+  static const MethodChannel _appActionsChannel =
+      MethodChannel('com.iot.smartgarden/app_actions');
 
   int _tabIndex = 0;
   String _serverUrl = _defaultServerUrl;
@@ -72,6 +269,8 @@ class _GardenHomePageState extends State<GardenHomePage> {
   Timer? _reconnectTimer;
   late final AppLinks _appLinks;
   StreamSubscription<Uri>? _linkSub;
+  String? _lastHandledUri;
+  DateTime? _lastHandledAt;
 
   final _serverCtrl = TextEditingController(text: _defaultServerUrl);
   final _soilDryCtrl = TextEditingController(text: '35');
@@ -94,6 +293,7 @@ class _GardenHomePageState extends State<GardenHomePage> {
     });
     _connectWebSocket();
     _initDeepLinks();
+    _initAppActionsChannel();
   }
 
   @override
@@ -109,11 +309,11 @@ class _GardenHomePageState extends State<GardenHomePage> {
     super.dispose();
   }
 
-  // ==================== XỬ LÝ DEEP LINK TỪ GEMINI (TẦNG 1) ====================
+  // ==================== XỬ LÝ APP LINK & DEEP LINK TỪ GEMINI ====================
   Future<void> _initDeepLinks() async {
     _appLinks = AppLinks();
 
-    // Trường hợp App được mở từ trạng thái tắt hoàn toàn qua Gemini Deep Link
+    // Trường hợp App được mở từ trạng thái tắt hoàn toàn qua Gemini App Link / Deep Link
     try {
       final initialUri = await _appLinks.getInitialLink();
       if (initialUri != null) {
@@ -121,17 +321,78 @@ class _GardenHomePageState extends State<GardenHomePage> {
       }
     } catch (_) {}
 
-    // Trường hợp App đang chạy nền và nhận lệnh mới từ Gemini Deep Link
+    // Trường hợp App đang chạy nền và nhận lệnh mới từ Gemini App Link / Deep Link
     _linkSub = _appLinks.uriLinkStream.listen((Uri uri) {
       _handleDeepLink(uri);
     }, onError: (_) {});
   }
 
-  Future<void> _handleDeepLink(Uri uri) async {
-    if (uri.scheme != 'smartgarden' || uri.host != 'control') return;
+  // ==================== XỬ LÝ APP ACTIONS (shortcuts.xml / MainActivity.kt) ====================
+  Future<void> _initAppActionsChannel() async {
+    _appActionsChannel.setMethodCallHandler((call) async {
+      if (call.method == 'onFeatureIntent' && call.arguments is String) {
+        await _handleFeatureCommand(call.arguments as String);
+      }
+    });
 
+    try {
+      final initialFeature =
+          await _appActionsChannel.invokeMethod<String>('getInitialFeature');
+      if (initialFeature != null && initialFeature.isNotEmpty) {
+        await _handleFeatureCommand(initialFeature);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _handleFeatureCommand(String rawFeature) async {
+    final parsed = parseFeatureCommand(rawFeature);
+    if (parsed == null) return;
+
+    final now = DateTime.now();
+    final dedupKey = 'feature:${rawFeature.trim().toLowerCase()}';
+    if (_lastHandledUri == dedupKey &&
+        _lastHandledAt != null &&
+        now.difference(_lastHandledAt!) < const Duration(milliseconds: 1500)) {
+      return;
+    }
+    _lastHandledUri = dedupKey;
+    _lastHandledAt = now;
+
+    final payload = parsed['payload'] as Map<String, dynamic>;
+    final label = parsed['label'] as String;
+    final ok = await _sendControlPayload(payload);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? 'App Actions → $label thành công!'
+              : 'Lỗi gửi lệnh App Actions tới Server!',
+        ),
+        backgroundColor: ok ? Colors.green : Colors.redAccent,
+      ),
+    );
+  }
+
+  Future<void> _handleDeepLink(Uri uri) async {
+    if (!isSmartGardenControlUri(uri, serverUrl: _serverUrl)) return;
+
+    // Chống thực thi trùng khi cả getInitialLink và uriLinkStream cùng bắn cùng 1 URI
+    final now = DateTime.now();
+    final rawUri = uri.toString();
+    if (_lastHandledUri == rawUri &&
+        _lastHandledAt != null &&
+        now.difference(_lastHandledAt!) < const Duration(milliseconds: 1500)) {
+      return;
+    }
+    _lastHandledUri = rawUri;
+    _lastHandledAt = now;
+
+    final isHttpAppLink = uri.scheme == 'https' || uri.scheme == 'http';
     final params = uri.queryParameters;
-    final body = <String, dynamic>{'source': 'gemini_deeplink'};
+    final body = <String, dynamic>{
+      'source': isHttpAppLink ? 'gemini_applink' : 'gemini_deeplink',
+    };
     final descParts = <String>[];
 
     final device = params['device']?.toLowerCase();
@@ -506,20 +767,22 @@ class _GardenHomePageState extends State<GardenHomePage> {
   }
 
   Widget _buildSettingsGeminiTab() {
-    final deepLinks = <Map<String, String>>[
-      {'title': 'Bật máy bơm 5 giây', 'uri': 'smartgarden://control?device=pump&state=on&duration=5'},
-      {'title': 'Tắt máy bơm', 'uri': 'smartgarden://control?device=pump&state=off'},
-      {'title': 'Bật quạt tản nhiệt', 'uri': 'smartgarden://control?device=fan&state=on'},
-      {'title': 'Tắt quạt tản nhiệt', 'uri': 'smartgarden://control?device=fan&state=off'},
-      {'title': 'Bật đèn LED quang hợp', 'uri': 'smartgarden://control?device=led&state=on'},
-      {'title': 'Tắt đèn LED quang hợp', 'uri': 'smartgarden://control?device=led&state=off'},
-      {'title': 'Chuyển chế độ AUTO', 'uri': 'smartgarden://control?mode=AUTO'},
+    final cleanBase = _serverUrl.replaceAll(RegExp(r'/$'), '');
+    final appLinks = <Map<String, String>>[
+      {'title': 'Bật máy bơm 5 giây', 'uri': '$cleanBase/control?device=pump&state=on&duration=5'},
+      {'title': 'Tắt máy bơm', 'uri': '$cleanBase/control?device=pump&state=off'},
+      {'title': 'Bật quạt tản nhiệt', 'uri': '$cleanBase/control?device=fan&state=on'},
+      {'title': 'Tắt quạt tản nhiệt', 'uri': '$cleanBase/control?device=fan&state=off'},
+      {'title': 'Bật đèn LED quang hợp', 'uri': '$cleanBase/control?device=led&state=on'},
+      {'title': 'Tắt đèn LED quang hợp', 'uri': '$cleanBase/control?device=led&state=off'},
+      {'title': 'Chuyển chế độ AUTO', 'uri': '$cleanBase/control?mode=AUTO'},
+      {'title': 'Chuyển chế độ MANUAL', 'uri': '$cleanBase/control?mode=MANUAL'},
     ];
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        // Danh sách Deep Link cho Gemini Routine
+        // Danh sách Verified Android App Link cho Gemini Skill / Routine
         Card(
           child: Padding(
             padding: const EdgeInsets.all(14),
@@ -527,16 +790,16 @@ class _GardenHomePageState extends State<GardenHomePage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  '🎙️ Kết nối Gemini trên điện thoại (Deep Link)',
+                  '🎙️ Kết nối Gemini trên Android (App Links HTTPS)',
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.greenAccent),
                 ),
                 const SizedBox(height: 6),
                 const Text(
-                  'Chạm nút Copy để dán vào Google Assistant / Gemini Routine (hoặc bấm Test để chạy thử ngay):',
+                  'Chạm nút Copy để dán vào Skill quản-lý-vườn-thông-minh hoặc Gemini Routine (tự mở App không cần copy/dán; vẫn hỗ trợ smartgarden://control dự phòng):',
                   style: TextStyle(fontSize: 12, color: Colors.white70),
                 ),
                 const SizedBox(height: 10),
-                ...deepLinks.map((item) => ListTile(
+                ...appLinks.map((item) => ListTile(
                       dense: true,
                       contentPadding: EdgeInsets.zero,
                       title: Text(item['title']!, style: const TextStyle(fontSize: 13)),
@@ -554,11 +817,11 @@ class _GardenHomePageState extends State<GardenHomePage> {
                           ),
                           IconButton(
                             icon: const Icon(Icons.copy, size: 18),
-                            tooltip: 'Copy Deep Link',
+                            tooltip: 'Copy App Link',
                             onPressed: () {
                               Clipboard.setData(ClipboardData(text: item['uri']!));
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Đã copy Deep Link!')),
+                                const SnackBar(content: Text('Đã copy Android App Link!')),
                               );
                             },
                           ),

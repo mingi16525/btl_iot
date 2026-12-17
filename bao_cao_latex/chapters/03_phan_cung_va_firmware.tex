@@ -1,0 +1,161 @@
+\chapter{Thiết kế phần cứng và lập trình Firmware ESP32}
+
+\section{Lựa chọn linh kiện phần cứng}
+
+Để bảo đảm mô hình vận hành ổn định, tránh sụt áp gây khởi động lại vi điều khiển (brownout reset) khi đóng/ngắt tải cảm như máy bơm và quạt, phần cứng được lựa chọn và tách rõ nguồn điều khiển logic với nguồn công suất cho tải chấp hành (Bảng~\ref{tab:hardware_bom}).
+
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Danh mục linh kiện phần cứng sử dụng trong mô hình Vườn Thông Minh}
+    \label{tab:hardware_bom}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.3cm} >{\centering\arraybackslash}p{1.4cm} X}
+        \toprule
+        \textbf{Tên linh kiện} & \textbf{SL} & \textbf{Thông số kỹ thuật và vai trò} \\
+        \midrule
+        ESP32 NodeMCU-32S (38-pin) & 1 & Vi điều khiển lõi kép 240\,MHz, tích hợp Wi-Fi 2.4\,GHz, bộ nhớ Flash hỗ trợ NVS, 2 bộ điều khiển I2C phần cứng và bộ chuyển đổi ADC1 12-bit. \\
+        \addlinespace[2pt]
+        Cảm biến DHT11 & 1 & Đo nhiệt độ ($0$--$50^\circ$C, sai số $\pm 2^\circ$C) và độ ẩm không khí ($20$--$90\%$ RH) qua giao tiếp 1 dây số. \\
+        \addlinespace[2pt]
+        Cảm biến độ ẩm đất (Analog) & 1 & Xuất tín hiệu điện áp tương tự tỷ lệ nghịch với độ ẩm đất, đọc qua kênh \texttt{ADC1\_CH6} (\texttt{GPIO 34}) tương thích khi bật Wi-Fi. \\
+        \addlinespace[2pt]
+        Màn hình OLED 0.96'' SSD1306 & 2 & Độ phân giải $128\times 64$, giao tiếp I2C (địa chỉ cố định \texttt{0x3C}), dùng 2 bus I2C độc lập hiển thị song song thông số cảm biến và trạng thái chấp hành. \\
+        \addlinespace[2pt]
+        Module Relay 4 kênh 5V & 1 & Cách ly quang (optocoupler), hỗ trợ jumper chọn kích mức cao (High-level trigger) tương thích mức logic 3.3V của ESP32; sử dụng kênh IN1 (Bơm) và IN2 (Quạt). \\
+        \addlinespace[2pt]
+        Máy bơm nước mini 5V & 1 & Động cơ bơm DC 5V phục vụ tưới cây; mắc song song diode chống dòng ngược \texttt{1N4007} bảo vệ tiếp điểm Relay và chống nhiễu điện từ. \\
+        \addlinespace[2pt]
+        Quạt tản nhiệt 5V & 1 & Quạt DC 5V ($40\times 40$\,mm) tạo lưu thông không khí và giảm nhiệt độ khu vực trồng cây khi vượt ngưỡng. \\
+        \addlinespace[2pt]
+        Đèn LED trắng + Điện trở $220\,\Omega$ & 2 bộ & Hai nhánh LED trắng mắc song song, mỗi LED nối tiếp một điện trở hạn dòng $220\,\Omega$ điều khiển trực tiếp từ chân \texttt{GPIO 25}. \\
+        \addlinespace[2pt]
+        Nguồn tổ ong S-25-5 (5V--5A) & 1 & Cấp nguồn công suất riêng cho Relay 4 kênh, máy bơm và quạt 5V; cực âm (\texttt{V-}) bắt buộc nối chung \texttt{GND} với ESP32. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Sơ đồ đấu nối và phân bổ chân GPIO}
+
+Trên board ESP32 NodeMCU-32S (38 chân), nhóm lựa chọn chân nối tuân thủ nghiêm ngặt các nguyên tắc phần cứng của dòng chip ESP32:
+\begin{itemize}
+    \item \textbf{Dùng kênh ADC1 cho cảm biến độ ẩm đất (\texttt{GPIO 34}):} Bộ chuyển đổi ADC2 của ESP32 bị chia sẻ với ngoại vi Wi-Fi nên không thể đọc đồng thời khi bật Wi-Fi. Chân \texttt{GPIO 34} thuộc \texttt{ADC1\_CH6} (input-only) đảm bảo đọc giá trị ổn định liên tục trong khi duy trì kết nối WebSocket.
+    \item \textbf{Sử dụng 2 bus I2C phần cứng độc lập:} Do cả hai màn hình OLED 0.96'' đều mang cùng địa chỉ I2C mặc định \texttt{0x3C}, ESP32 khởi tạo bus \texttt{Wire} tại \texttt{GPIO 21/22} cho OLED \#1 và bus \texttt{Wire1} tại \texttt{GPIO 16/17} cho OLED \#2 mà không cần hàn đổi điện trở địa chỉ phần cứng.
+    \item \textbf{Tách nguồn tải công suất và nối chung mass (\texttt{GND}):} Nguồn tổ ong S-25-5 cấp trực tiếp 5V cho \texttt{DC+} và chân chung \texttt{COM1/COM2} của Relay, tránh sụt áp trên cổng USB của ESP32 khi khởi động máy bơm. Khi cắm cáp USB máy tính nạp code, tuyệt đối không cấp đồng thời nguồn 5V vào chân \texttt{VIN}.
+\end{itemize}
+
+Sơ đồ đấu nối chi tiết theo đúng vị trí vật lý hai hàng chân trái/phải của NodeMCU-32S được thể hiện tại Hình~\ref{fig:wiring_diagram} và Bảng~\ref{tab:pin_mapping}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/fig_3_1_so_do_dau_noi_phan_cung.png}
+    \caption{Sơ đồ đấu nối phần cứng chi tiết ESP32 NodeMCU-32S (38 chân), Relay 4 kênh, tải 5V và 2 màn hình OLED}
+    \label{fig:wiring_diagram}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Bảng ánh xạ nối chân chi tiết trên ESP32 NodeMCU-32S (38-pin)}
+    \label{tab:pin_mapping}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{3.8cm} X}
+        \toprule
+        \textbf{Thiết bị} & \textbf{Chân thiết bị} & \textbf{Chân ESP32 / Nguồn} & \textbf{Vị trí / Ghi chú} \\
+        \midrule
+        Cảm biến độ ẩm đất & \texttt{VCC / AO / GND} & \texttt{3.3V / P34 / GND} & Hàng trái (\texttt{ADC1\_CH6}) \\
+        \addlinespace[2pt]
+        2 LED quang hợp & 2 nhánh song song ($220\,\Omega$) & \texttt{P25 (GPIO 25) / GND} & Hàng trái \\
+        \addlinespace[2pt]
+        Relay 4 kênh (Logic) & \texttt{IN1 (Bơm) / IN2 (Quạt)} & \texttt{P26 / P27} & Hàng trái, jumper mức cao (H) \\
+        \addlinespace[2pt]
+        Relay 4 kênh (Tải) & \texttt{DC+, COM1,2 / NO1, NO2} & \texttt{S-25-5 V+ / Bơm+, Quạt+} & Nguồn 5V--5A, \texttt{V-} nối chung \texttt{GND} \\
+        \addlinespace[2pt]
+        OLED \#1 (\texttt{0x3C}) & \texttt{VDD / GND / SCK / SDA} & \texttt{3.3V / GND / P22 / P21} & Hàng phải (Bus \texttt{Wire}) \\
+        \addlinespace[2pt]
+        OLED \#2 (\texttt{0x3C}) & \texttt{VDD / GND / SCK / SDA} & \texttt{3.3V / GND / P17 / P16} & Hàng phải (Bus \texttt{Wire1}) \\
+        \addlinespace[2pt]
+        Cảm biến DHT11 & \texttt{VCC / DATA / GND} & \texttt{3.3V / P4 / GND} & Hàng phải (\texttt{GPIO 4}) \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Lắp ráp mô hình phần cứng thực tế}
+
+Sau khi hoàn tất kiểm tra thông mạch và cấp nguồn thử nghiệm từng khối riêng lẻ (nguồn 5V--5A, hai màn OLED, cảm biến, mạch Relay), nhóm tiến hành lắp đặt toàn bộ linh kiện vào mô hình chậu cây thực tế. Hình~\ref{fig:hardware_real} trình bày ảnh chụp tổng thể mô hình phần cứng hoàn thiện đang hoạt động.
+
+% [CAN THAY ANH CHUP THAT]: Ghi de file images/fig_3_2_mo_hinh_phan_cung_thuc_te.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{images/fig_3_2_mo_hinh_phan_cung_thuc_te.png}
+    \caption{Mô hình phần cứng Vườn Thông Minh IoT sau khi lắp ráp hoàn chỉnh}
+    \label{fig:hardware_real}
+\end{figure}
+
+\section{Lập trình Firmware ESP32}
+
+Firmware được tổ chức trong tệp \texttt{firmware/smart\_garden\_esp32/smart\_garden\_esp32.ino} (649 dòng mã nguồn C++ Arduino) kèm kịch bản nạp tự động 1-click \texttt{upload\_esp32.ps1}, bao gồm năm khối chức năng trọng tâm dưới đây.
+
+\subsection{Thu thập, lọc nhiễu cảm biến và hiệu chuẩn độ ẩm đất}
+
+Mỗi 2 giây (điều phối không chặn bằng \texttt{millis()} để không làm treo vòng lặp WebSocket), hàm \texttt{readSensors()} đọc nhiệt độ và độ ẩm không khí từ DHT11 (bỏ qua giá trị \texttt{NaN} nếu đọc lỗi), đồng thời thực hiện lấy mẫu trung bình cộng 8 lần đọc liên tiếp trên chân \texttt{GPIO 34} (cách nhau 2\,ms) nhằm loại bỏ nhiễu xung của bộ ADC 12-bit. Giá trị thô \texttt{currentSoilRaw} sau đó được ánh xạ tuyến tính sang thang phần trăm $0$--$100\%$ dựa trên hai hằng số hiệu chuẩn thực nghiệm \texttt{SOIL\_RAW\_DRY = 3400} (đất khô ngoài không khí) và \texttt{SOIL\_RAW\_WET = 1300} (đất bão hòa nước):
+
+\begin{equation}
+    \text{Soil\%} = \text{constrain}\left(\frac{\text{SOIL\_RAW\_DRY} - \text{ADC}_{\text{avg}}}{\text{SOIL\_RAW\_DRY} - \text{SOIL\_RAW\_WET}} \times 100,\ 0,\ 100\right)
+\end{equation}
+
+\subsection{Hiển thị đồng thời trên 2 màn hình OLED I2C độc lập}
+
+Trong hàm \texttt{setup()}, hai bus I2C phần cứng được khởi tạo đồng thời bằng \texttt{Wire.begin(21, 22)} và \texttt{Wire1.begin(16, 17)}. Việc tách hiển thị trên 2 màn hình giúp người vận hành quan sát rõ ràng tại chỗ mà không phải luân phiên chuyển trang:
+\begin{itemize}
+    \item \textbf{OLED \#1 (\texttt{Wire}):} Hiển thị tiêu đề \texttt{SMART GARDEN}, trạng thái kết nối mạng \texttt{[NET]} hoặc \texttt{[OFF]}, nhiệt độ (\texttt{Temp}), độ ẩm không khí (\texttt{Hum}), độ ẩm đất (\texttt{Soil}) kèm cảnh báo \texttt{DRY}/\texttt{OK} và thanh tiến trình trực quan (progress bar). Khi ở chế độ cấu hình Wi-Fi, OLED \#1 tự chuyển sang hiển thị thông tin SSID, mật khẩu và địa chỉ \texttt{192.168.4.1}.
+    \item \textbf{OLED \#2 (\texttt{Wire1}):} Hiển thị chế độ hiện hành (\texttt{AUTO}/\texttt{MANUAL}), trạng thái \texttt{ONLINE}/\texttt{LOCAL}/\texttt{SETUP}, trạng thái bật/tắt của \texttt{PUMP (IN1)}, \texttt{FAN (IN2)}, \texttt{LED (P25)} và địa chỉ máy chủ \texttt{iot.mlem.food}.
+\end{itemize}
+
+% [CAN THAY ANH CHUP THAT]: Ghi de file images/fig_3_3_hien_thi_hai_man_hinh_oled.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/fig_3_3_hien_thi_hai_man_hinh_oled.png}
+    \caption{Hiển thị đồng thời thông số cảm biến (OLED \#1) và trạng thái chấp hành (OLED \#2)}
+    \label{fig:dual_oled}
+\end{figure}
+
+\subsection{Lưu Wi-Fi vào Flash NVS và cơ chế Captive Portal}
+
+Nhằm khắc phục bất tiện phải sửa mã nguồn và nạp lại Firmware mỗi khi đổi điểm phát Wi-Fi, nhóm sử dụng thư viện \texttt{Preferences.h} đọc/ghi cặp khóa \texttt{ssid}/\texttt{pass} trong phân vùng bộ nhớ không bay hơi Flash NVS (\texttt{wifi\_cfg}). Trước khi kết nối hoặc phát AP, hàm \texttt{scanWifiNetworks()} chủ động quét tối đa 20 mạng Wi-Fi 2.4\,GHz xung quanh kèm cường độ tín hiệu (dBm) và lưu đệm thành danh sách \texttt{<option>} HTML.
+
+Nếu chưa có Wi-Fi trong Flash, không tìm thấy SSID đã lưu, không kết nối được sau 15 giây khởi động, hoặc bị mất Wi-Fi liên tục quá 60 giây trong lúc chạy, ESP32 tự động gọi \texttt{startWifiConfigPortal()}: phát điểm truy cập \texttt{SmartGarden\_Setup} (mật khẩu \texttt{12345678}), kích hoạt máy chủ \texttt{DNSServer} chuyển hướng mọi tên miền (Captive Portal) về \texttt{http://192.168.4.1}. Sau khi người dùng chọn mạng và nhấn lưu trên điện thoại, ESP32 ghi vào Flash NVS và tự gọi \texttt{ESP.restart()} để kết nối mạng mới (Hình~\ref{fig:captive_portal}).
+
+% [CAN THAY ANH CHUP THAT]: Ghi de file images/fig_3_4_captive_portal_cau_hinh_wifi.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/fig_3_4_captive_portal_cau_hinh_wifi.png}
+    \caption{Giao diện trang Captive Portal cấu hình Wi-Fi trên ESP32 tại địa chỉ \texttt{192.168.4.1}}
+    \label{fig:captive_portal}
+\end{figure}
+
+\subsection{Logic điều khiển AUTO (Hysteresis), bảo vệ bơm và WebSocket SSL}
+
+Hàm \texttt{runAutoLogic()} áp dụng điều khiển hai ngưỡng (Hysteresis) nhằm triệt tiêu hiện tượng đóng/ngắt Relay liên tục khi giá trị cảm biến dao động quanh một ngưỡng đơn. Đồng thời, hằng số \texttt{PUMP\_MAX\_RUN\_MS = 30000} (30 giây) đóng vai trò bộ bảo vệ phần cứng tuyệt đối: bất kể lệnh bật bơm xuất phát từ chế độ \texttt{AUTO} (mặc định mỗi đợt tưới tối đa 15 giây) hay lệnh \texttt{MANUAL} từ xa, bơm luôn được tự động ngắt khi hết thời gian an toàn \texttt{pumpOffAtMs}.
+
+\begin{lstlisting}[style=codestyle, caption={Đoạn mã logic điều khiển AUTO Hysteresis và bảo vệ quá thời gian máy bơm trên ESP32}]
+void runAutoLogic() {
+  if (currentMode != "AUTO") return;
+
+  // Hysteresis do am dat: bat bom khi < soilDryPct (35%), tat khi >= soilWetPct (65%)
+  if (!pumpState && currentSoilPct < soilDryPct) {
+    pumpState = true;
+    pumpOffAtMs = millis() + 15000; // Moi dot tuoi AUTO toi da 15 giay
+  } else if (pumpState && currentSoilPct >= soilWetPct) {
+    pumpState = false;
+    pumpOffAtMs = 0;
+  }
+
+  // Hysteresis nhiet do: bat quat khi > tempHighC (32.0C), tat khi <= tempLowC (29.0C)
+  if (!fanState && currentTemp > tempHighC) {
+    fanState = true;
+  } else if (fanState && currentTemp <= tempLowC) {
+    fanState = false;
+  }
+}
+\end{lstlisting}
+
+Về tầng kết nối máy chủ, Firmware sử dụng thư viện \texttt{WebSocketsClient} thiết lập kết nối mã hóa \texttt{beginSSL("iot.mlem.food", 443, "/ws/esp32?device\_id=garden\_01\&token=...")}, bật cơ chế tự kết nối lại mỗi 5 giây (\texttt{setReconnectInterval(5000)}) và gói tin nhịp tim \texttt{enableHeartbeat(15000, 3000, 2)} để phát hiện nhanh đứt kết nối ngầm.

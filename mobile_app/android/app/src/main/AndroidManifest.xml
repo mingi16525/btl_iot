@@ -26,12 +26,28 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Deep Link cho Gemini / Google Assistant Routine: smartgarden://control?... -->
+            <!-- Tắt deep linking mặc định của Flutter Engine để app_links xử lý trực tiếp App Link -->
+            <meta-data
+                android:name="flutter_deeplinking_enabled"
+                android:value="false" />
+
+            <!-- Deep Link dự phòng cho trình duyệt / shortcuts: smartgarden://control?... -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="smartgarden" android:host="control" />
+            </intent-filter>
+
+            <!-- Verified Android App Link cho Gemini (open_url): https://iot.mlem.food/control?... -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="iot.mlem.food"
+                    android:pathPrefix="/control" />
             </intent-filter>
 
             <!-- Android App Actions / Shortcuts cho Gemini trên điện thoại -->

@@ -7,7 +7,7 @@ from typing import Any, Dict, List, Literal, Optional, Set
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -21,6 +21,11 @@ DEFAULT_DEVICE_ID = os.getenv("DEVICE_ID", "garden_01")
 DEVICE_TOKEN = os.getenv("DEVICE_TOKEN", "smartgarden_secret_2026")
 PUBLIC_DOMAIN = os.getenv("PUBLIC_DOMAIN", "https://iot.mlem.food")
 SENSOR_LOG_INTERVAL_SEC = int(os.getenv("SENSOR_LOG_INTERVAL_SEC", "10"))
+ANDROID_APP_PACKAGE = os.getenv("ANDROID_APP_PACKAGE", "com.iot.smartgarden.smart_garden_app")
+ANDROID_APP_SHA256 = os.getenv(
+    "ANDROID_APP_SHA256",
+    "39:D5:0C:44:78:8F:8C:FF:D9:DF:9B:9F:69:24:7B:20:93:56:5D:4E:78:7F:97:69:FD:68:FC:F1:08:E3:75:55",
+)
 
 app = FastAPI(
     title="Smart Garden IoT Server",
@@ -185,6 +190,102 @@ APK_PATH = os.path.abspath(
 @app.get("/")
 async def serve_dashboard() -> FileResponse:
     return FileResponse(os.path.join(STATIC_DIR, "index.html"))
+
+
+@app.get("/.well-known/assetlinks.json")
+async def android_asset_links() -> JSONResponse:
+    """Digital Asset Links de Android xac thuc App Link cho https://iot.mlem.food/control."""
+    fingerprints = [fp.strip().upper() for fp in ANDROID_APP_SHA256.split(",") if fp.strip()]
+    payload = [
+        {
+            "relation": ["delegate_permission/common.handle_all_urls"],
+            "target": {
+                "namespace": "android_app",
+                "package_name": ANDROID_APP_PACKAGE,
+                "sha256_cert_fingerprints": fingerprints,
+            },
+        }
+    ]
+    return JSONResponse(
+        content=payload,
+        headers={"Cache-Control": "public, max-age=300"},
+    )
+
+
+@app.get("/control", response_class=HTMLResponse)
+async def app_link_control_fallback() -> HTMLResponse:
+    """
+    Trang du phong cho Android App Link (https://iot.mlem.food/control?...).
+    Khi Android da xac thuc App Link, he dieu hanh se mo thang App Flutter.
+    Neu mo bang trinh duyet thuong, trang nay chi chuyen huong sang smartgarden://control
+    hoac intent:// (khong thuc thi lenh truc tiep tren GET de tranh prefetch/crawler kich hoat).
+    """
+    html = f"""<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mở ứng dụng Vườn Thông Minh IoT</title>
+  <style>
+    body {{
+      margin: 0; padding: 24px; min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      background: #0f172a; color: #e2e8f0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }}
+    .card {{
+      width: 100%; max-width: 420px; background: #1e293b;
+      border: 1px solid #334155; border-radius: 16px; padding: 24px;
+      text-align: center; box-sizing: border-box;
+    }}
+    h1 {{ font-size: 20px; margin: 0 0 8px; color: #34d399; }}
+    p {{ font-size: 14px; color: #94a3b8; line-height: 1.5; margin: 0 0 18px; }}
+    .cmd {{
+      background: #0f172a; border: 1px solid #334155; border-radius: 10px;
+      padding: 10px 12px; font-family: monospace; font-size: 12px;
+      color: #38bdf8; word-break: break-all; margin-bottom: 18px;
+    }}
+    .btn {{
+      display: block; width: 100%; box-sizing: border-box;
+      padding: 12px 16px; border-radius: 10px; text-decoration: none;
+      font-weight: 700; font-size: 15px; margin-bottom: 10px;
+    }}
+    .btn-primary {{ background: #10b981; color: #ffffff; }}
+    .btn-secondary {{ background: #334155; color: #e2e8f0; font-weight: 600; font-size: 13px; }}
+    .links {{ margin-top: 12px; font-size: 13px; }}
+    .links a {{ color: #38bdf8; text-decoration: none; margin: 0 8px; }}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🌿 Vườn Thông Minh IoT</h1>
+    <p>Đang mở ứng dụng Android để thực thi lệnh điều khiển...</p>
+    <div id="cmd-preview" class="cmd"></div>
+    <a id="btn-intent" class="btn btn-primary" href="#">Mở bằng App Vườn Thông Minh</a>
+    <a id="btn-scheme" class="btn btn-secondary" href="#">Mở dự phòng (smartgarden://)</a>
+    <div class="links">
+      <a href="/download/apk">📲 Tải App (.apk)</a> ·
+      <a href="/">🌐 Mở Web Dashboard</a>
+    </div>
+  </div>
+  <script>
+    (function () {{
+      var qs = window.location.search || "";
+      var schemeUrl = "smartgarden://control" + qs;
+      var intentUrl =
+        "intent://control" + qs +
+        "#Intent;scheme=smartgarden;package={ANDROID_APP_PACKAGE};end";
+      document.getElementById("cmd-preview").textContent = schemeUrl;
+      document.getElementById("btn-intent").href = intentUrl;
+      document.getElementById("btn-scheme").href = schemeUrl;
+      if (qs.length > 1) {{
+        window.location.replace(schemeUrl);
+      }}
+    }})();
+  </script>
+</body>
+</html>"""
+    return HTMLResponse(content=html)
 
 
 @app.get("/download/apk")

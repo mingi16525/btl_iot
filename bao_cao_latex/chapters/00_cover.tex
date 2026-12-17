@@ -1,0 +1,57 @@
+\begin{titlepage}
+\thispagestyle{empty}
+
+% Khung vien kep bang TikZ theo chuan HUST
+\begin{tikzpicture}[remember picture, overlay]
+    \draw[line width=2pt, color=hustnavy]
+        ($(current page.north west) + (1.8cm, -1.5cm)$)
+        rectangle
+        ($(current page.south east) + (-1.5cm, 1.5cm)$);
+    \draw[line width=0.6pt, color=hustnavy]
+        ($(current page.north west) + (1.95cm, -1.65cm)$)
+        rectangle
+        ($(current page.south east) + (-1.65cm, 1.65cm)$);
+\end{tikzpicture}
+
+\begin{center}
+    {\fontsize{14}{18}\selectfont\bfseries ĐẠI HỌC BÁCH KHOA HÀ NỘI}\\[4pt]
+    {\fontsize{13}{17}\selectfont\bfseries TRƯỜNG CÔNG NGHỆ THÔNG TIN VÀ TRUYỀN THÔNG}\\[8pt]
+    \rule{6cm}{0.6pt}
+
+    \vspace{0.8cm}
+    \includegraphics[height=3.2cm]{images/logo_hust.jpg}
+
+    \vspace{1.0cm}
+    {\fontsize{17}{22}\selectfont\bfseries BÁO CÁO BÀI TẬP LỚN IOT ỨNG DỤNG}
+
+    \vspace{1.0cm}
+    {\fontsize{13}{18}\selectfont\bfseries ĐỀ TÀI:}\\[6pt]
+    {\fontsize{16}{22}\selectfont\bfseries\color{hustnavy} HỆ THỐNG VƯỜN THÔNG MINH IOT\\[4pt] TÍCH HỢP ĐIỀU KHIỂN ĐA NỀN TẢNG VÀ TRỢ LÝ ẢO GEMINI}
+
+    \vspace{1.3cm}
+    \begin{tabular}{@{}l l@{}}
+        \textbf{Giảng viên hướng dẫn:} & Lê Bá Vui \\[6pt]
+        % TODO: Thay "[Điền mã lớp]" bang ma lop hoc phan chinh thuc (VD: 172927 -- 2026.1)
+        \textbf{Mã lớp:} & [Điền mã lớp] -- 2026.1 \\[10pt]
+    \end{tabular}
+
+    \vspace{0.4cm}
+    \textbf{Nhóm sinh viên thực hiện:}\\[8pt]
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{6.2cm}|>{\centering\arraybackslash}p{3.2cm}|}
+        \hline
+        \textbf{Họ và tên} & \textbf{MSSV} \\
+        \hline
+        Nguyễn Minh Giang & 20235318 \\
+        \hline
+        Nguyễn Huy Cường & 20235285 \\
+        \hline
+        Vũ Đức Dương & 20235313 \\
+        \hline
+        Nguyễn Ngọc Sơn & 20235416 \\
+        \hline
+    \end{tabular}
+
+    \vfill
+    {\fontsize{13}{17}\selectfont\bfseries Hà Nội -- 2026}
+\end{center}
+\end{titlepage}

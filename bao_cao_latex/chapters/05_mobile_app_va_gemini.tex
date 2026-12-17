@@ -1,0 +1,105 @@
+\chapter{Ứng dụng di động Flutter và tích hợp trợ lý ảo Gemini}
+
+\section{Kiến trúc ứng dụng di động Android Flutter}
+
+Ứng dụng di động được phát triển bằng \textbf{Flutter} (Dart SDK \^{}3.12.2, đóng gói thành tệp \texttt{VuonThongMinh\_IoT.apk} với mã gói \texttt{com.iot.smartgarden.smart\_garden\_app}) theo chuẩn giao diện \textbf{Material Design 3} chủ đề tối (Dark Theme, màu chủ đạo xanh ngọc \texttt{\#10B981} trên nền \texttt{\#0F172A}). Ứng dụng sử dụng bốn gói thư viện cốt lõi khai báo tại \texttt{mobile\_app/pubspec.yaml}:
+
+\begin{itemize}
+    \item \texttt{web\_socket\_channel (\^{}3.0.1)}: Duy trì kết nối WebSocket SSL (\texttt{wss://iot.mlem.food/ws/client}) tự động chuyển đổi giao thức từ \texttt{https://} sang \texttt{wss://} và tự động thử kết nối lại sau mỗi 3 giây (\texttt{\_scheduleReconnect}) nếu rớt mạng.
+    \item \texttt{http (\^{}1.2.2)}: Thực hiện các yêu cầu \texttt{POST /api/control} và \texttt{POST /api/config} kèm giới hạn thời gian chờ 5 giây (\texttt{timeout}) và cập nhật trạng thái tức thời trên giao diện.
+    \item \texttt{app\_links (\^{}6.3.3)}: Lắng nghe song song cả \textbf{Verified Android App Links} (\texttt{https://iot.mlem.food/control?...}) và custom scheme dự phòng (\texttt{smartgarden://control?...}) ở cả trạng thái mở mới (\texttt{getInitialLink}) lẫn chạy nền (\texttt{uriLinkStream}), kèm cơ chế chống trùng lệnh trong 1,5 giây.
+    \item \texttt{shared\_preferences (\^{}2.3.3)}: Lưu trữ cục bộ địa chỉ URL máy chủ do người dùng cấu hình (mặc định \texttt{https://iot.mlem.food}, cho phép đổi nhanh sang IP LAN nội bộ khi kiểm thử ngoại tuyến).
+\end{itemize}
+
+\section{Giao diện giám sát và điều khiển thời gian thực}
+
+Giao diện chính (\texttt{GardenHomePage} trong \texttt{mobile\_app/lib/main.dart}) gồm thanh điều hướng đáy hai thẻ:
+
+\begin{enumerate}
+    \item \textbf{Tab ``Điều khiển'':} Thanh AppBar hiển thị nhãn trạng thái \texttt{ESP32 ON} (xanh lục) hoặc \texttt{ESP32 OFF} (đỏ đậm). Bên dưới là thẻ trạng thái kết nối WebSocket kèm nút chuyển đoạn \texttt{SegmentedButton} giữa \texttt{AUTO} và \texttt{MANUAL}, ba ô cảm biến trực quan (Nhiệt độ, Độ ẩm không khí, Độ ẩm đất) và ba thẻ công tắc điều khiển Máy bơm nước (tích hợp nút bấm nhanh \textit{``Tưới 5s''}), Quạt tản nhiệt và Đèn LED quang hợp (Hình~\ref{fig:app_tab1}).
+    \item \textbf{Tab ``Gemini \& Cài đặt'':} Tích hợp sẵn danh sách 8 đường dẫn \textbf{Android App Links (HTTPS)} điều khiển giọng nói kèm nút \textit{Test} (chạy thử ngay trên máy) và nút \textit{Copy} (dán trực tiếp vào Skill/Routine Gemini); biểu mẫu cấu hình 4 ngưỡng \texttt{AUTO} (Đất khô, Đất đủ ẩm, Nhiệt cao, Nhiệt mát) với nút \textit{``Lưu \& Đồng bộ xuống ESP32''}; cùng mục đổi địa chỉ Server động (Hình~\ref{fig:app_tab2}).
+\end{enumerate}
+
+% [CAN THAY ANH CHUP THAT]: Ghi de file images/fig_5_2_giao_dien_app_dieu_khien.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/fig_5_2_giao_dien_app_dieu_khien.png}
+    \caption{Giao diện ứng dụng Android Flutter --- Tab ``Điều khiển'' thời gian thực}
+    \label{fig:app_tab1}
+\end{figure}
+
+% [CAN THAY ANH CHUP THAT]: Ghi de file images/fig_5_3_giao_dien_app_gemini_va_cai_dat.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/fig_5_3_giao_dien_app_gemini_va_cai_dat.png}
+    \caption{Giao diện ứng dụng Android Flutter --- Tab ``Gemini \& Cài đặt''}
+    \label{fig:app_tab2}
+\end{figure}
+
+\section{Tích hợp trợ lý ảo Gemini điều khiển bằng giọng nói}
+
+Để mang lại trải nghiệm tương tác tự nhiên và linh hoạt trên cả điện thoại Android phổ thông lẫn nền tảng trí tuệ nhân tạo mở rộng, nhóm thiết kế kiến trúc tích hợp trợ lý ảo Gemini theo hai phương thức song song (Hình~\ref{fig:gemini_arch}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/fig_5_1_kien_truc_tich_hop_gemini.png}
+    \caption{Kiến trúc hai phương thức tích hợp trợ lý ảo Gemini: Android Deep Link Routine và Gemini API Function Calling}
+    \label{fig:gemini_arch}
+\end{figure}
+
+\subsection{Phương thức 1: Verified Android App Links (HTTPS) cho Trợ lý ảo Gemini}
+
+Trong thực tế triển khai trên Android, ứng dụng Gemini thường chặn không tự động mở các liên kết custom scheme (\texttt{smartgarden://...}) bên trong khung hội thoại để bảo vệ người dùng, nhưng công cụ hệ thống \texttt{open\_url} lại cho phép tự động kích hoạt các đường dẫn \textbf{HTTPS đã xác thực (Verified Android App Links)}. Nhằm khắc phục triệt để hạn chế này, nhóm nâng cấp đồng bộ ở cả ba tầng:
+
+\begin{itemize}
+    \item \textbf{Tầng máy chủ (\texttt{iot.mlem.food}):} Cung cấp tệp xác thực \texttt{GET /.well-known/assetlinks.json} chứa mã gói \texttt{com.iot.smartgarden.smart\_\allowbreak{}garden\_\allowbreak{}app} cùng mã vân tay SHA-256 của khóa ký APK, đồng thời bổ sung trang chuyển hướng dự phòng \texttt{GET /control} (chỉ chuyển hướng sang \texttt{smartgarden://} và \texttt{intent://}, không kích hoạt phần cứng trên yêu cầu GET để tránh trình quét preview vô tình bật bơm).
+    \item \textbf{Tầng Android gốc (\texttt{AndroidManifest.xml}):} Khai báo \texttt{<intent-filter android:autoVerify="true">} cho \texttt{https://iot.mlem.food/control}, tắt deep linking mặc định của Flutter Engine (\texttt{flutter\_\allowbreak{}deeplinking\_\allowbreak{}enabled=false}) để gói \texttt{app\_links} tiếp nhận trực tiếp, đồng thời duy trì bộ lọc \texttt{smartgarden://control} và \texttt{shortcuts.xml} làm phương án dự phòng.
+    \item \textbf{Tầng ứng dụng Flutter (\texttt{lib/main.dart}):} Hàm \texttt{isSmartGardenControlUri()} chấp nhận cả HTTPS App Link và custom scheme, gắn nhãn nguồn \texttt{source = "gemini\_applink"}, gọi \texttt{POST /api/control} và hiển thị thông báo SnackBar xác nhận thực thi thành công (Bảng~\ref{tab:gemini_deeplinks}, Hình~\ref{fig:gemini_demo}).
+\end{itemize}
+
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Danh sách khẩu lệnh tiếng Việt và đường dẫn Verified Android App Link}
+    \label{tab:gemini_deeplinks}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{2.7cm} X}
+        \toprule
+        \textbf{Khẩu lệnh gợi ý} & \textbf{Hành động} & \textbf{Android App Link (\texttt{https://iot.mlem.food/control})} \\
+        \midrule
+        ``Bật máy bơm'' & Bật bơm 5 giây & {\footnotesize\nolinkurl{https://iot.mlem.food/control?device=pump&state=on&duration=5}} \\
+        \addlinespace[2pt]
+        ``Tắt máy bơm'' & Tắt bơm ngay & {\footnotesize\nolinkurl{https://iot.mlem.food/control?device=pump&state=off}} \\
+        \addlinespace[2pt]
+        ``Bật quạt vườn'' & Bật quạt tản nhiệt & {\footnotesize\nolinkurl{https://iot.mlem.food/control?device=fan&state=on}} \\
+        \addlinespace[2pt]
+        ``Tắt quạt vườn'' & Tắt quạt tản nhiệt & {\footnotesize\nolinkurl{https://iot.mlem.food/control?device=fan&state=off}} \\
+        \addlinespace[2pt]
+        ``Bật đèn vườn'' & Bật cụm 2 LED & {\footnotesize\nolinkurl{https://iot.mlem.food/control?device=led&state=on}} \\
+        \addlinespace[2pt]
+        ``Tắt đèn vườn'' & Tắt cụm 2 LED & {\footnotesize\nolinkurl{https://iot.mlem.food/control?device=led&state=off}} \\
+        \addlinespace[2pt]
+        ``Chế độ tự động'' & Chuyển \texttt{AUTO} & {\footnotesize\nolinkurl{https://iot.mlem.food/control?mode=AUTO}} \\
+        \addlinespace[2pt]
+        ``Chế độ thủ công'' & Chuyển \texttt{MANUAL} & {\footnotesize\nolinkurl{https://iot.mlem.food/control?mode=MANUAL}} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+% [CAN THAY ANH CHUP THAT]: Ghi de file images/fig_5_4_demo_dieu_khien_giong_noi_gemini.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{images/fig_5_4_demo_dieu_khien_giong_noi_gemini.png}
+    \caption{Minh họa kích hoạt lệnh giọng nói qua Gemini Routine và phản hồi thực thi trên ứng dụng Android}
+    \label{fig:gemini_demo}
+\end{figure}
+
+\subsection{Phương thức 2: Chuẩn hóa Gemini API Function Calling và OpenAPI 3.0.3}
+
+Nhằm sẵn sàng kết nối trực tiếp với mô hình ngôn ngữ lớn \texttt{gemini-2.5-flash} (Google AI Studio hoặc SDK \texttt{google-genai}) để hỏi đáp tự nhiên bằng tiếng Việt, nhóm đã chuẩn hóa hai tệp đặc tả trong thư mục \texttt{gemini\_\allowbreak{}assistant/}: \texttt{gemini\_\allowbreak{}assistant\_\allowbreak{}config.json} (chứa \texttt{system\_\allowbreak{}instruction}, 4 khai báo hàm \texttt{functionDeclarations} và \texttt{endpoint\_\allowbreak{}bindings}) cùng tệp \texttt{openapi\_\allowbreak{}gemini.yaml} theo chuẩn OpenAPI 3.0.3:
+
+\begin{itemize}
+    \item \texttt{get\_garden\_status} $\rightarrow$ \texttt{GET /api/status}: Đọc nhiệt độ, độ ẩm không khí, độ ẩm đất và trạng thái thiết bị để trợ lý AI trả lời các câu hỏi như \textit{``Vườn bây giờ nóng không? Đất có khô không?''}.
+    \item \texttt{control\_garden\_device} $\rightarrow$ \texttt{POST /api/control}: Điều khiển bật/tắt bơm, quạt, đèn hoặc đổi chế độ; quy ước an toàn trong \texttt{system\_instruction} tự động gán \texttt{duration\_s = 5} khi người dùng yêu cầu tưới cây mà không nêu thời gian.
+    \item \texttt{update\_garden\_thresholds} $\rightarrow$ \texttt{POST /api/config}: Cập nhật linh hoạt các ngưỡng \texttt{AUTO} bằng ngôn ngữ tự nhiên.
+    \item \texttt{get\_garden\_history} $\rightarrow$ \texttt{GET /api/history}: Truy xuất lịch sử cảm biến để AI tóm tắt xu hướng môi trường theo số giờ gần nhất.
+\end{itemize}

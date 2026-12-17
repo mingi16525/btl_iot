@@ -1,0 +1,196 @@
+% ==============================================================================
+% preamble.tex -- Cau hinh dinh dang bao cao LaTeX (Overleaf & WSL pdfLaTeX)
+% Ke thua chuan bao cao HUST tu mau D:\2026.1\LTVXLDLL\bao_cao_latex
+% ==============================================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+
+% Font TeX Gyre ho tro day du bang ma T5 tieng Viet
+\usepackage{tgtermes}
+\usepackage{tgheros}
+\usepackage{tgcursor}
+
+% Kho giay A4 va can le theo chuan bao cao HUST
+\usepackage[a4paper,left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
+
+% Gian dong va thut dau dong
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{indentfirst}
+\setlength{\parindent}{1cm}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{2em}
+
+% Hinh anh, bang bieu va danh sach
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{
+    font=small,
+    labelfont=bf,
+    justification=centering
+}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.2cm, itemsep=3pt, topsep=3pt}
+
+% Mau sac va khung bia TikZ
+\usepackage{xcolor}
+\definecolor{hustnavy}{HTML}{1B365D}
+\definecolor{iotgreen}{HTML}{059669}
+\definecolor{codebg}{HTML}{F6F8FA}
+\definecolor{codeframe}{HTML}{D0D7DE}
+\definecolor{videobg}{HTML}{F0F9FF}
+\definecolor{videoframe}{HTML}{0284C7}
+
+\usepackage{tikz}
+\usetikzlibrary{calc}
+
+% Header & Footer
+\usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\nouppercase{\leftmark}}
+\fancyhead[R]{\small Hệ thống Vườn Thông Minh IoT}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{
+    \fancyhf{}
+    \fancyfoot[C]{\small\thepage}
+    \renewcommand{\headrulewidth}{0pt}
+    \renewcommand{\footrulewidth}{0pt}
+}
+
+% Dinh dang tieu de Chuong, Muc, Tieu muc
+\usepackage{titlesec}
+\titleformat{\chapter}[hang]
+    {\normalfont\fontsize{16}{20}\selectfont\bfseries}
+    {Chương \thechapter.\ }
+    {0pt}
+    {}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+
+\titleformat{\section}
+    {\normalfont\fontsize{13}{16}\selectfont\bfseries}
+    {\thesection}
+    {1em}
+    {}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+
+\titleformat{\subsection}
+    {\normalfont\fontsize{12}{15}\selectfont\bfseries}
+    {\thesubsection}
+    {1em}
+    {}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+\titleformat{\subsubsection}
+    {\normalfont\fontsize{12}{15}\selectfont\bfseries\itshape}
+    {\thesubsubsection}
+    {1em}
+    {}
+\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+
+% Hien thi va danh so den muc subsubsection (X.Y.Z)
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
+
+% Dinh dang ma nguon / JSON (ho tro UTF-8 tieng Viet trong listings)
+\usepackage{fvextra}
+\usepackage{listings}
+\lstdefinestyle{jsonstyle}{
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeframe},
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    breakatwhitespace=false,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    tabsize=2,
+    aboveskip=8pt,
+    belowskip=8pt
+}
+
+\lstdefinestyle{codestyle}{
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeframe},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    breakatwhitespace=false,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    tabsize=2,
+    aboveskip=8pt,
+    belowskip=8pt,
+    literate={á}{{\'a}}1 {à}{{\`a}}1 {ả}{{\h{a}}}1 {ã}{{\~a}}1 {ạ}{{\d{a}}}1
+             {ă}{{\u{a}}}1 {ắ}{{\'\u{a}}}1 {ằ}{{\`\u{a}}}1 {ẳ}{{\h{\u{a}}}}1 {ẵ}{{\~\u{a}}}1 {ặ}{{\d{\u{a}}}}1
+             {â}{{\^a}}1 {ấ}{{\'\^a}}1 {ầ}{{\`\^a}}1 {ẩ}{{\h{\^a}}}1 {ẫ}{{\~\^a}}1 {ậ}{{\d{\^a}}}1
+             {é}{{\'e}}1 {è}{{\`e}}1 {ẻ}{{\h{e}}}1 {ẽ}{{\~e}}1 {ẹ}{{\d{e}}}1
+             {ê}{{\^e}}1 {ế}{{\'\^e}}1 {ề}{{\`\^e}}1 {ể}{{\h{\^e}}}1 {ễ}{{\~\^e}}1 {ệ}{{\d{\^e}}}1
+             {í}{{\'i}}1 {ì}{{\`i}}1 {ỉ}{{\h{i}}}1 {ĩ}{{\~i}}1 {ị}{{\d{i}}}1
+             {ó}{{\'o}}1 {ò}{{\`o}}1 {ỏ}{{\h{o}}}1 {õ}{{\~o}}1 {ọ}{{\d{o}}}1
+             {ô}{{\^o}}1 {ố}{{\'\^o}}1 {ồ}{{\`\^o}}1 {ổ}{{\h{\^o}}}1 {ỗ}{{\~\^o}}1 {ộ}{{\d{\^o}}}1
+             {ơ}{{\ohorn}}1 {ớ}{{\'\ohorn}}1 {ờ}{{\`\ohorn}}1 {ở}{{\h{\ohorn}}}1 {ỡ}{{\~\ohorn}}1 {ợ}{{\d{\ohorn}}}1
+             {ú}{{\'u}}1 {ù}{{\`u}}1 {ủ}{{\h{u}}}1 {ũ}{{\~u}}1 {ụ}{{\d{u}}}1
+             {ư}{{\uhorn}}1 {ứ}{{\'\uhorn}}1 {ừ}{{\`\uhorn}}1 {ử}{{\h{\uhorn}}}1 {ữ}{{\~\uhorn}}1 {ự}{{\d{\uhorn}}}1
+             {ý}{{\'y}}1 {ỳ}{{\`y}}1 {ỷ}{{\h{y}}}1 {ỹ}{{\~y}}1 {ỵ}{{\d{y}}}1
+             {đ}{{\dj}}1
+             {Á}{{\'A}}1 {À}{{\`A}}1 {Ả}{{\h{A}}}1 {Ã}{{\~A}}1 {Ạ}{{\d{A}}}1
+             {Ă}{{\u{A}}}1 {Ắ}{{\'\u{A}}}1 {Ằ}{{\`\u{A}}}1 {Ẳ}{{\h{\u{A}}}}1 {Ẵ}{{\~\u{A}}}1 {Ặ}{{\d{\u{A}}}}1
+             {Â}{{\^A}}1 {Ấ}{{\'\^A}}1 {Ầ}{{\`\^A}}1 {Ẩ}{{\h{\^A}}}1 {Ẫ}{{\~\^A}}1 {Ậ}{{\d{\^A}}}1
+             {É}{{\'E}}1 {È}{{\`E}}1 {Ẻ}{{\h{E}}}1 {Ẽ}{{\~E}}1 {Ẹ}{{\d{E}}}1
+             {Ê}{{\^E}}1 {Ế}{{\'\^E}}1 {Ề}{{\`\^E}}1 {Ể}{{\h{\^E}}}1 {Ễ}{{\~\^E}}1 {Ệ}{{\d{\^E}}}1
+             {Í}{{\'I}}1 {Ì}{{\`I}}1 {Ỉ}{{\h{I}}}1 {Ĩ}{{\~I}}1 {Ị}{{\d{I}}}1
+             {Ó}{{\'O}}1 {Ò}{{\`O}}1 {Ỏ}{{\h{O}}}1 {Õ}{{\~O}}1 {Ọ}{{\d{O}}}1
+             {Ô}{{\^O}}1 {Ố}{{\'\^O}}1 {Ồ}{{\`\^O}}1 {Ổ}{{\h{\^O}}}1 {Ỗ}{{\~\^O}}1 {Ộ}{{\d{\^O}}}1
+             {Ơ}{{\Ohorn}}1 {Ớ}{{\'\Ohorn}}1 {Ờ}{{\`\Ohorn}}1 {Ở}{{\h{\Ohorn}}}1 {Ỡ}{{\~\Ohorn}}1 {Ợ}{{\d{\Ohorn}}}1
+             {Ú}{{\'U}}1 {Ù}{{\`U}}1 {Ủ}{{\h{U}}}1 {Ũ}{{\~U}}1 {Ụ}{{\d{U}}}1
+             {Ư}{{\Uhorn}}1 {Ứ}{{\'\Uhorn}}1 {Ừ}{{\`\Uhorn}}1 {Ử}{{\h{\Uhorn}}}1 {Ữ}{{\~\Uhorn}}1 {Ự}{{\d{\Uhorn}}}1
+             {Ý}{{\'Y}}1 {Ỳ}{{\`Y}}1 {Ỷ}{{\h{Y}}}1 {Ỹ}{{\~Y}}1 {Ỵ}{{\d{Y}}}1
+             {Đ}{{\DJ}}1
+}
+
+% Toan hoc va ngat dong URL
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xurl}
+
+% Macro khung dinh kem lien ket Video Demo (Google Drive) -- chi can thay URL
+\newcommand{\videodemo}[3]{%
+    \par\noindent
+    \fcolorbox{videoframe}{videobg}{%
+        \parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+            \vspace{4pt}
+            \noindent\textbf{\color{hustnavy}[VIDEO DEMO] #1}\\[3pt]
+            {\small \textbf{Nội dung minh họa:} #2}\\[3pt]
+            {\small \textbf{Liên kết Google Drive:} \url{#3}}
+            \vspace{4pt}
+        }%
+    }\par\vspace{6pt}
+}
+
+% Macro ghi chu cap nhat noi dung (an di hoac xoa sau khi hoan thien)
+\newcommand{\todoplaceholder}[1]{\par\noindent{\small\itshape\color{gray}[Ghi chú cập nhật: #1]}\par}
+
+% Lien ket noi bo va URL (nap cuoi cung)
+\usepackage[
+    unicode,
+    plainpages=false,
+    pdfpagelabels,
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue!70!black,
+    citecolor=black
+]{hyperref}

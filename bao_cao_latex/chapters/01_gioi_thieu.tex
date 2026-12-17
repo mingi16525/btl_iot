@@ -1,0 +1,65 @@
+\chapter{Giới thiệu đề tài}
+
+\section{Đặt vấn đề}
+
+Trong bối cảnh đô thị hóa nhanh và xu hướng phát triển nông nghiệp thông minh, nhu cầu tự động hóa việc chăm sóc cây trồng quy mô hộ gia đình, ban công đô thị và nhà kính thực nghiệm ngày càng trở nên phổ biến. Tuy nhiên, phương thức chăm sóc truyền thống dựa vào thao tác thủ công và ước lượng cảm tính thường gặp nhiều bất cập: người trồng khó theo dõi liên tục các thông số vi khí hậu như nhiệt độ không khí, độ ẩm không khí và độ ẩm đất; dễ xảy ra tình trạng tưới thiếu nước khi vắng nhà hoặc tưới quá mức gây úng rễ; đồng thời việc bật/tắt quạt thông gió hay đèn hỗ trợ quang hợp không kịp thời làm ảnh hưởng đến sinh trưởng của cây.
+
+Các mô hình IoT đơn lẻ hiện nay thường chỉ dừng ở mức bật/tắt thiết bị cục bộ trong mạng LAN hoặc phải cấu hình cố định thông tin Wi-Fi trong mã nguồn nhúng, gây bất tiện khi di chuyển thiết bị sang môi trường mạng mới. Ngoài ra, việc thiếu cơ chế bảo vệ an toàn cho máy bơm (chống chạy khô hoặc tràn nước), thiếu đồng bộ trạng thái thời gian thực giữa phần cứng và nhiều thiết bị điều khiển (Web, Mobile), cũng như chưa khai thác trải nghiệm điều khiển tự nhiên bằng giọng nói là những hạn chế cần khắc phục.
+
+Xuất phát từ bài toán thực tế trên, nhóm thực hiện đề tài \textit{``Hệ thống Vườn Thông Minh IoT tích hợp điều khiển đa nền tảng và trợ lý ảo Gemini''}, xây dựng trọn vẹn chuỗi công nghệ từ vi điều khiển ESP32, cảm biến và cơ cấu chấp hành, truyền thông thời gian thực bảo mật qua Cloudflare Tunnel, máy chủ FastAPI + SQLite đến Web Dashboard, ứng dụng Android Flutter và điều khiển giọng nói thông minh.
+
+\section{Mục tiêu bài tập lớn}
+\label{sec:muc_tieu}
+
+Mục tiêu tổng quát của bài tập lớn là thiết kế, chế tạo và triển khai hoàn chỉnh một hệ thống Vườn Thông Minh IoT hoạt động ổn định, dễ cấu hình và điều khiển linh hoạt từ xa. Cụ thể gồm các mục tiêu thành phần sau:
+
+\begin{itemize}
+    \item \textbf{Thiết kế và lắp ráp phần cứng hoàn chỉnh:} Tích hợp vi điều khiển ESP32 NodeMCU-32S (38 chân) với cảm biến nhiệt độ -- độ ẩm không khí DHT11, cảm biến độ ẩm đất analog (ADC1), hai màn hình OLED 0.96 inch 128$\times$64 trên hai bus I2C độc lập, module Relay 4 kênh điều khiển máy bơm nước 5V và quạt tản nhiệt 5V, cùng cụm 2 đèn LED trắng hỗ trợ quang hợp sử dụng nguồn tổ ong 5V--5A tách tải an toàn.
+    \item \textbf{Xây dựng Firmware ESP32 thông minh và bền bỉ:} Tự động đọc cảm biến theo chu kỳ 2 giây, vận hành song song hai chế độ \texttt{AUTO} (theo ngưỡng trễ Hysteresis tránh đóng/ngắt relay liên tục) và \texttt{MANUAL}, tích hợp cơ chế bảo vệ quá thời gian máy bơm (tối đa 30 giây), đồng thời hỗ trợ lưu Wi-Fi vào bộ nhớ Flash NVS và tự động phát \textit{Captive Portal} (\texttt{SmartGarden\_Setup}) khi chưa có hoặc mất kết nối Wi-Fi.
+    \item \textbf{Xây dựng Backend thời gian thực và lưu trữ lịch sử:} Phát triển máy chủ FastAPI tích hợp WebSocket song công (\texttt{/ws/esp32} và \texttt{/ws/client}), REST API chuẩn hóa, cơ sở dữ liệu SQLite lưu trạng thái hiện tại, lịch sử cảm biến và nhật ký lệnh, đồng thời công bố ra Internet an toàn qua Cloudflare Tunnel tại tên miền \texttt{https://iot.mlem.food}.
+    \item \textbf{Phát triển giao diện người dùng đa nền tảng:} Xây dựng Web Dashboard trực quan (hiển thị cảm biến, điều khiển thiết bị, biểu đồ lịch sử Chart.js, cài đặt ngưỡng \texttt{AUTO}, tải file APK) và ứng dụng di động Android bằng Flutter hỗ trợ đồng bộ thời gian thực.
+    \item \textbf{Tích hợp trợ lý ảo Gemini:} Triển khai điều khiển bằng giọng nói tiếng Việt qua cơ chế Android Deep Link (\texttt{smartgarden://control?...}) kết hợp Google Assistant / Gemini Routine và chuẩn hóa đặc tả OpenAPI / Function Calling cho Gemini API (\texttt{gemini-2.5-flash}).
+\end{itemize}
+
+\section{Đối tượng và phạm vi nghiên cứu}
+
+Hệ thống tập trung vào mô hình vườn cây thông minh quy mô thực nghiệm (1 nút mạng cảm biến -- chấp hành có định danh \texttt{garden\_01}) với các đối tượng và phạm vi cụ thể:
+
+\begin{itemize}
+    \item \textbf{Thông số môi trường giám sát:} Nhiệt độ không khí ($^\circ$C) và độ ẩm không khí (\%) từ cảm biến DHT11; giá trị ADC thô và phần trăm độ ẩm đất (0--100\%) từ cảm biến độ ẩm đất kết nối chân ADC1 (\texttt{GPIO 34}) để không xung đột với bộ thu phát Wi-Fi của ESP32.
+    \item \textbf{Cơ cấu chấp hành và hiển thị tại chỗ:} Điều khiển máy bơm mini 5V (Relay kênh 1, \texttt{GPIO 26}), quạt tản nhiệt 5V (Relay kênh 2, \texttt{GPIO 27}), cụm 2 đèn LED quang hợp mắc song song qua điện trở hạn dòng $220\ \Omega$ (\texttt{GPIO 25}), và hiển thị trạng thái trực tiếp trên 2 màn hình OLED SSD1306 địa chỉ \texttt{0x3C}.
+    \item \textbf{Phạm vi phần mềm và truyền thông:} Giao tiếp ESP32 -- Server qua WebSocket mã hóa SSL (\texttt{wss://}), giao tiếp Client (Web/App) -- Server qua WebSocket và REST API JSON; hỗ trợ kiểm thử độc lập phần mềm thông qua kịch bản giả lập \texttt{mock\_esp32.py}.
+\end{itemize}
+
+\section{Phương pháp thực hiện và phân công công việc}
+
+Nhóm áp dụng phương pháp phát triển tăng trưởng theo từng tầng (phần cứng -- firmware -- backend -- ứng dụng -- tích hợp AI), kết hợp kiểm thử đơn vị từng module trước khi tích hợp toàn hệ thống:
+
+\begin{enumerate}
+    \item \textbf{Giai đoạn 1 (Khảo sát và thiết kế):} Phân tích yêu cầu, lựa chọn linh kiện, thiết kế sơ đồ đấu nối chân chuẩn NodeMCU-32S, xác định kiến trúc 4 tầng và hợp đồng gói tin JSON.
+    \item \textbf{Giai đoạn 2 (Phần cứng và Firmware):} Lắp ráp mạch thực tế, hiệu chuẩn cảm biến độ ẩm đất, lập trình Firmware ESP32 với 2 bus I2C, cơ chế Captive Portal NVS và thuật toán điều khiển Hysteresis.
+    \item \textbf{Giai đoạn 3 (Backend, Web và Mobile App):} Xây dựng FastAPI + SQLite + Cloudflare Tunnel, hoàn thiện Web Dashboard và ứng dụng Flutter Android tích hợp Deep Link Gemini.
+    \item \textbf{Giai đoạn 4 (Tích hợp, kiểm thử và báo cáo):} Kiểm thử thực tế trên phần cứng, đo đạc độ trễ và độ ổn định, quay video minh họa và hoàn thiện báo cáo.
+\end{enumerate}
+
+Bảng~\ref{tab:work_allocation} tóm tắt phân công nhiệm vụ chính của các thành viên trong nhóm.
+
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Phân công công việc dự kiến của các thành viên trong nhóm}
+    \label{tab:work_allocation}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.0cm} >{\centering\arraybackslash}p{2.3cm} X}
+        \toprule
+        \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Nhiệm vụ chính đảm nhiệm} \\
+        \midrule
+        Nguyễn Minh Giang & 20235318 & Thiết kế kiến trúc tổng thể, xây dựng Backend FastAPI/SQLite, Cloudflare Tunnel, ứng dụng Flutter và tích hợp trợ lý ảo Gemini. \\
+        \addlinespace[2pt]
+        Nguyễn Huy Cường & 20235285 & Thiết kế sơ đồ đấu nối, lắp ráp mô hình phần cứng ESP32, cảm biến, mạch nguồn 5V--5A, Relay và hiệu chuẩn cảm biến. \\
+        \addlinespace[2pt]
+        Vũ Đức Dương & 20235313 & Lập trình Firmware ESP32 (2 OLED I2C, Captive Portal Flash NVS, logic AUTO Hysteresis, WebSocket SSL) và kiểm thử mạch. \\
+        \addlinespace[2pt]
+        Nguyễn Ngọc Sơn & 20235416 & Thiết kế giao diện Web Dashboard (HTML/Tailwind/Chart.js), viết kịch bản kiểm thử hệ thống, tổng hợp kết quả và biên tập báo cáo. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}

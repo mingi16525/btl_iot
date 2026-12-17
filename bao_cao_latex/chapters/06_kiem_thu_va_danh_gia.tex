@@ -1,0 +1,119 @@
+\chapter{Kiểm thử, thực nghiệm và đánh giá hệ thống}
+
+\section{Môi trường kiểm thử và kịch bản đánh giá}
+
+Quá trình kiểm thử được thực hiện theo hai cấp độ nhằm đảm bảo tính toàn vẹn cả về phần mềm lẫn phần cứng:
+\begin{itemize}
+    \item \textbf{Kiểm thử mô phỏng độc lập phần mềm:} Sử dụng kịch bản \texttt{server/mock\_esp32.py} mô phỏng đầy đủ hành vi của ESP32 (biến thiên nhiệt độ, độ ẩm đất khi bật/tắt bơm và quạt, logic \texttt{AUTO} Hysteresis, gửi \texttt{telemetry} 2 giây/lần và phản hồi \texttt{ack}) để kiểm thử Backend FastAPI, SQLite, Web Dashboard và ứng dụng Flutter trước khi ghép mạch thật.
+    \item \textbf{Kiểm thử tích hợp toàn phần (End-to-End) trên phần cứng thật:} Sử dụng mạch ESP32 NodeMCU-32S lắp hoàn chỉnh với nguồn S-25-5 (5V--5A), cảm biến DHT11, cảm biến độ ẩm đất trong chậu cây, 2 màn OLED, Relay 4 kênh, máy bơm 5V, quạt 5V và 2 LED trắng; máy chủ FastAPI chạy qua Cloudflare Tunnel tại \texttt{https://iot.mlem.food}; kiểm thử đồng thời trên trình duyệt PC và điện thoại Android cài tệp \texttt{VuonThongMinh\_IoT.apk}.
+\end{itemize}
+
+\section{Kết quả kiểm thử chức năng toàn hệ thống}
+
+Bảng~\ref{tab:test_results} tổng hợp 10 kịch bản kiểm thử cốt lõi bao phủ toàn bộ yêu cầu chức năng và an toàn của hệ thống.
+
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Tổng hợp kết quả kiểm thử chức năng toàn hệ thống (10 kịch bản)}
+    \label{tab:test_results}
+    \begin{tabularx}{\textwidth}{>{\centering\arraybackslash}p{0.9cm} >{\raggedright\arraybackslash}p{3.4cm} X >{\centering\arraybackslash}p{1.6cm}}
+        \toprule
+        \textbf{STT} & \textbf{Kịch bản kiểm thử} & \textbf{Kết quả quan sát thực tế} & \textbf{Đánh giá} \\
+        \midrule
+        TC01 & Đọc cảm biến & DHT11 và ADC1 (lọc 8 mẫu) đọc ổn định mỗi 2 giây; không xung đột khi bật Wi-Fi. & Đạt \\
+        \addlinespace[2pt]
+        TC02 & 2 màn hình OLED I2C & OLED \#1 (\texttt{Wire}) và OLED \#2 (\texttt{Wire1}) cùng địa chỉ \texttt{0x3C} hiển thị đồng thời không nhiễu. & Đạt \\
+        \addlinespace[2pt]
+        TC03 & Captive Portal & Xóa Wi-Fi hoặc tắt router $> 60$s, ESP32 tự phát \texttt{SmartGarden\_Setup}, lưu Flash NVS và tự boot kết nối mạng mới. & Đạt \\
+        \addlinespace[2pt]
+        TC04 & \texttt{AUTO} máy bơm & Rút cảm biến ẩm đất xuống $< 35\%$, Relay IN1 tự bật bơm; khi đạt $\ge 65\%$ hoặc hết 15s bơm tự ngắt. & Đạt \\
+        \addlinespace[2pt]
+        TC05 & \texttt{AUTO} quạt tản nhiệt & Gia nhiệt nhẹ lên DHT11 vượt $32{,}0^\circ$C, Relay IN2 bật quạt; giảm về $\le 29{,}0^\circ$C quạt tự tắt. & Đạt \\
+        \addlinespace[2pt]
+        TC06 & Điều khiển Web / App & Bật/tắt Bơm, Quạt, LED từ Web/App tự chuyển \texttt{MANUAL}, cập nhật tức thời trên OLED \#2 và đồng bộ 2 chiều Web $\leftrightarrow$ App. & Đạt \\
+        \addlinespace[2pt]
+        TC07 & Bảo vệ quá thời gian bơm & Nhấn ``Tưới 5s'' bơm ngắt đúng sau 5 giây; bật thủ công dài hạn bị chặn tự ngắt an toàn ở 30 giây tại ESP32. & Đạt \\
+        \addlinespace[2pt]
+        TC08 & Đồng bộ ngưỡng \texttt{AUTO} & Đổi ngưỡng trên App/Web gọi \texttt{POST /api/config}, ESP32 nhận gói \texttt{config} và áp dụng ngay; giữ nguyên sau khi mất điện nhờ tải lại từ DB. & Đạt \\
+        \addlinespace[2pt]
+        TC09 & Giọng nói Gemini Deep Link & Kích hoạt Routine ``Tưới cây'' hoặc kiểm thử qua lệnh \texttt{adb shell am start}, App nhận URI và gửi lệnh bơm 5 giây thành công. & Đạt \\
+        \addlinespace[2pt]
+        TC10 & Phục hồi khi rớt mạng & Rút mạng Internet của router, ESP32 vẫn duy trì vòng lặp \texttt{AUTO} cục bộ; khi có mạng lại tự kết nối WebSocket sau $\le 5$ giây. & Đạt \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Phân tích thực nghiệm cơ chế Hysteresis và log truyền thông}
+
+Hình~\ref{fig:hysteresis_exp} minh họa kết quả đáp ứng theo thời gian của vòng lặp điều khiển tự động \texttt{AUTO} với chu kỳ lấy mẫu 2 giây. Ở biểu đồ trên, khi độ ẩm đất giảm xuống dưới ngưỡng đất khô $35\%$, Relay IN1 lập tức kích hoạt máy bơm và duy trì tưới cho đến khi độ ẩm đạt ngưỡng đủ ẩm $65\%$ (hoặc tối đa 15 giây mỗi đợt) mới ngắt, tạo ra vùng trễ rộng $30\%$ giúp bảo vệ tiếp điểm cơ khí của Relay. Tương tự ở biểu đồ dưới, quạt tản nhiệt chỉ kích hoạt khi nhiệt độ vượt $32{,}0^\circ$C và chỉ ngắt khi làm mát xuống $\le 29{,}0^\circ$C, tránh hiện tượng đóng/mở liên tục do sai số $\pm 1^\circ$C của cảm biến DHT11.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/fig_6_1_bieu_do_thuc_nghiem_hysteresis.png}
+    \caption{Biểu đồ thực nghiệm đáp ứng điều khiển tự động theo vùng trễ Hysteresis của độ ẩm đất và nhiệt độ không khí}
+    \label{fig:hysteresis_exp}
+\end{figure}
+
+Hình~\ref{fig:serial_logs} ghi lại nhật ký truyền thông trên Serial Monitor của ESP32 (115200\,baud) xác nhận quá trình quét Wi-Fi, kết nối thành công WebSocket SSL tới \texttt{iot.mlem.food}, nhận gói \texttt{config} đồng bộ từ máy chủ và phản hồi gói \texttt{ack} ngay sau khi thực thi lệnh điều khiển.
+
+% [CAN THAY ANH CHUP THAT]: Ghi de file images/fig_6_2_ket_qua_serial_va_log_kiem_thu.png
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{images/fig_6_2_ket_qua_serial_va_log_kiem_thu.png}
+    \caption{Kết quả nhật ký Serial Monitor ESP32 xác thực giao tiếp WebSocket SSL và phản hồi ACK}
+    \label{fig:serial_logs}
+\end{figure}
+
+\section{Đánh giá hiệu năng, độ trễ và độ ổn định}
+
+Bảng~\ref{tab:performance_eval} tổng hợp các chỉ tiêu hiệu năng quan sát được trong quá trình vận hành thử nghiệm liên tục của hệ thống.
+
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Đánh giá các chỉ tiêu hiệu năng và độ ổn định của hệ thống}
+    \label{tab:performance_eval}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{3.0cm} X}
+        \toprule
+        \textbf{Chỉ tiêu đánh giá} & \textbf{Giá trị đo / Cấu hình} & \textbf{Nhận xét kỹ thuật} \\
+        \midrule
+        Chu kỳ cập nhật cảm biến \& OLED & $2{,}0$ giây & Đáp ứng nhanh, không làm gián đoạn vòng lặp WebSocket nhờ dùng \texttt{millis()}. \\
+        \addlinespace[2pt]
+        Độ trễ điều khiển đầu cuối (App/Web $\rightarrow$ Relay ESP32) & $\approx 200$--$500$\,ms & Truyền qua Cloudflare Tunnel + WebSocket song công giữ kết nối liên tục, phản hồi gần như tức thời. \\
+        \addlinespace[2pt]
+        Chu kỳ ghi lịch sử SQLite & $10$ giây/bản ghi & Cân bằng giữa độ mịn biểu đồ Chart.js và dung lượng tệp \texttt{smart\_garden.db}. \\
+        \addlinespace[2pt]
+        Thời gian tự nối lại WebSocket / Wi-Fi & $3$--$5$ giây & Tự động khôi phục kết nối ổn định nhờ Heartbeat 15s và bộ đếm Reconnect. \\
+        \addlinespace[2pt]
+        Độ ổn định nguồn khi đóng tải bơm/quạt & Không reset ESP32 & Nhờ tách nguồn tổ ong 5V--5A riêng cho Relay/Bơm/Quạt và lắp diode chống dòng ngược \texttt{1N4007}. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Video minh họa vận hành thực tế (Google Drive)}
+\label{sec:video_demo}
+
+Để minh chứng trực quan hoạt động thực tế của mô hình phần cứng, quá trình cấu hình Wi-Fi Captive Portal, đồng bộ đa nền tảng và điều khiển bằng giọng nói trợ lý ảo Gemini, nhóm đính kèm các video quay thực nghiệm lưu trữ trên Google Drive dưới đây.
+
+% ==============================================================================
+% HUONG DAN DIEN LINK GOOGLE DRIVE:
+% Thay the chuoi "https://drive.google.com/file/d/DIEN_LINK_VIDEO_X/view"
+% bang link chia se cong khai (Bat ky ai co lien ket deu co the xem) tu Google Drive.
+% ==============================================================================
+
+\videodemo{Video 1: Tổng quan mô hình phần cứng và vận hành chế độ AUTO (Hysteresis)}%
+{Giới thiệu chi tiết bố trí phần cứng ESP32, cảm biến DHT11, cảm biến độ ẩm đất, 2 màn OLED, nguồn 5V--5A; thực nghiệm rút cảm biến độ ẩm đất để bơm tự bật/ngắt và gia nhiệt để quạt tự vận hành theo ngưỡng Hysteresis.}%
+{https://drive.google.com/file/d/DIEN_LINK_VIDEO_1_PHAN_CUNG_AUTO/view}
+
+\videodemo{Video 2: Cấu hình Wi-Fi không cần nạp code qua Captive Portal \& Hiển thị 2 màn hình OLED}%
+{Minh họa tình huống ESP32 chưa có mạng tự phát điểm truy cập \texttt{SmartGarden\_Setup}, dùng điện thoại truy cập \texttt{192.168.4.1} chọn Wi-Fi lưu vào Flash NVS, tự khởi động lại và hiển thị thông số trên 2 màn OLED.}%
+{https://drive.google.com/file/d/DIEN_LINK_VIDEO_2_CAPTIVE_PORTAL_OLED/view}
+
+\videodemo{Video 3: Giám sát và điều khiển thời gian thực đa nền tảng (Web Dashboard \& App Android Flutter)}%
+{Trình diễn đồng bộ thời gian thực giữa mô hình phần cứng, Web Dashboard tại \texttt{https://iot.mlem.food} và ứng dụng Android Flutter: bật/tắt Bơm (Tưới 5s), Quạt, Đèn LED, đổi ngưỡng \texttt{AUTO} và theo dõi biểu đồ Chart.js.}%
+{https://drive.google.com/file/d/DIEN_LINK_VIDEO_3_WEB_APP_REALTIME/view}
+
+\videodemo{Video 4: Điều khiển Vườn Thông Minh bằng giọng nói tiếng Việt qua Trợ lý ảo Gemini}%
+{Minh họa thiết lập và kích hoạt lệnh giọng nói trên Google Assistant / Gemini Routine (ví dụ ``Tưới cây'', ``Bật quạt vườn'', ``Bật đèn quang hợp'') mở Deep Link \texttt{smartgarden://control?...} điều khiển trực tiếp phần cứng.}%
+{https://drive.google.com/file/d/DIEN_LINK_VIDEO_4_GEMINI_VOICE/view}

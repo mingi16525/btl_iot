@@ -1,0 +1,34 @@
+\chapter{Kết luận và hướng phát triển}
+
+\section{Kết quả đạt được}
+
+Đối chiếu với các mục tiêu đặt ra tại mục~\ref{sec:muc_tieu}, nhóm đã xây dựng và tích hợp thành công hệ thống \textbf{Vườn Thông Minh IoT} hoàn chỉnh từ phần cứng nhúng tới ứng dụng đa nền tảng và trợ lý ảo:
+
+\begin{itemize}
+    \item \textbf{Hoàn thiện phần cứng và đấu nối an toàn:} Lắp ráp thành công mô hình dựa trên ESP32 NodeMCU-32S tích hợp cảm biến DHT11, cảm biến độ ẩm đất ADC1, 2 màn hình OLED 128$\times$64 chạy đồng thời trên hai bus I2C độc lập (\texttt{Wire} và \texttt{Wire1}), Relay 4 kênh điều khiển bơm nước và quạt tản nhiệt 5V dùng nguồn tổ ong S-25-5 tách tải cùng cụm 2 đèn LED quang hợp.
+    \item \textbf{Xây dựng Firmware ESP32 linh hoạt và tin cậy:} Thực thi mượt mà chu kỳ đọc cảm biến 2 giây, thuật toán điều khiển tự động \texttt{AUTO} theo vùng trễ Hysteresis, cơ chế bảo vệ quá thời gian bơm 30 giây, kết nối WebSocket SSL kèm Heartbeat tự phục hồi và tính năng cấu hình Wi-Fi động qua Captive Portal (\texttt{SmartGarden\_Setup}) lưu vào Flash NVS.
+    \item \textbf{Triển khai Backend thời gian thực và tên miền công khai:} Xây dựng máy chủ FastAPI + SQLite quản lý đồng thời kết nối ESP32 và nhiều client Web/Mobile, lưu trữ đầy đủ trạng thái, lịch sử cảm biến và nhật ký lệnh, đồng thời công bố an toàn ra Internet qua Cloudflare Tunnel tại \texttt{https://iot.mlem.food}.
+    \item \textbf{Phát triển giao diện đa nền tảng và điều khiển giọng nói Gemini:} Hoàn thiện Web Dashboard thời gian thực (Tailwind + Chart.js + liên kết tải APK), ứng dụng Android Flutter (\texttt{VuonThongMinh\_IoT.apk}) và tích hợp điều khiển giọng nói tiếng Việt qua Android Deep Link (\texttt{smartgarden://control?...}) cùng bộ đặc tả Gemini API Function Calling (\texttt{openapi\_gemini.yaml}).
+\end{itemize}
+
+\section{Hạn chế hiện tại}
+
+Bên cạnh những kết quả đạt được, phiên bản hiện tại vẫn tồn tại một số hạn chế khách quan cần tiếp tục khắc phục:
+
+\begin{itemize}
+    \item \textbf{Chưa có cảm biến cường độ ánh sáng (BH1750 / LDR):} Cụm 2 đèn LED quang hợp hiện mới điều khiển bật/tắt thủ công qua Web/App/Gemini, chưa tự động điều chỉnh theo cường độ sáng thực tế hoặc theo lịch giờ mặt trời mọc/lặn.
+    \item \textbf{Độ bền cảm biến độ ẩm đất điện trở:} Cảm biến độ ẩm đất dạng hai chân kim loại dễ bị oxy hóa điện phân khi cắm lâu ngày trong đất ẩm nếu cấp nguồn liên tục, cần cân nhắc chuyển sang cảm biến độ ẩm đất điện dung (Capacitive Soil Moisture Sensor).
+    \item \textbf{Chưa phân quyền người dùng trên Web/App:} Hiện tại giao diện Web Dashboard và REST API chưa áp dụng lớp đăng nhập tài khoản (JWT/OAuth2) mà mới dừng ở xác thực \texttt{DEVICE\_TOKEN} cho kênh ESP32.
+    \item \textbf{Quy mô đơn nút thiết bị:} Hệ thống mặc định quản lý một nút vườn \texttt{garden\_01}; giao diện chưa hỗ trợ chọn và quản trị đồng thời nhiều khu vườn (multi-device) trong cùng một màn hình.
+\end{itemize}
+
+\section{Hướng phát triển}
+
+Để nâng cao tính thực tiễn và khả năng mở rộng thành sản phẩm thương mại hóa, nhóm đề xuất các hướng phát triển trong giai đoạn tiếp theo:
+
+\begin{itemize}
+    \item \textbf{Nâng cấp cảm biến và bổ sung tự động hóa chiếu sáng:} Thay thế cảm biến độ ẩm đất bằng cảm biến điện dung chống ăn mòn; bổ sung cảm biến ánh sáng BH1750 (I2C) và lịch trình thời gian thực (NTP/Cron) để tự động điều khiển đèn LED quang hợp và lập lịch tưới theo khung giờ.
+    \item \textbf{Tăng cường bảo mật và hỗ trợ đa thiết bị:} Bổ sung cơ chế xác thực người dùng (JWT/HTTPS Login), quản lý danh sách nhiều nút ESP32 theo từng khu vực trồng và gửi cảnh báo đẩy (Push Notification / Telegram Bot) khi đất quá khô, cạn bể nước hoặc thiết bị mất kết nối lâu.
+    \item \textbf{Triển khai trọn vẹn AI Agent hội thoại với Gemini API:} Tích hợp trực tiếp SDK \texttt{google-genai} vào ứng dụng Flutter hoặc Backend để người dùng có thể trò chuyện hai chiều bằng tiếng Việt với trợ lý AI, kết hợp phân tích lịch sử \texttt{sensor\_logs} nhằm đưa ra khuyến nghị chăm sóc cây thông minh theo từng loại cây trồng.
+    \item \textbf{Thiết kế mạch in PCB và cấp nguồn năng lượng mặt trời:} Chuyển từ dây cắm breadboard sang mạch in PCB hoàn chỉnh có hộp bảo vệ chống ẩm (IP65) và tích hợp pin sạc Li-ion + tấm pin mặt trời cho phép triển khai ngoài trời độc lập.
+\end{itemize}
