@@ -4,7 +4,11 @@ server/__pycache__/
 *.pyc
 *.pyo
 server/smart_garden.db
+server/smart_garden.db-wal
+server/smart_garden.db-shm
 server/.env
+server/.env.backup
+server/.backup_runtime/
 
 # Flutter / Android build artifacts
 mobile_app/build/

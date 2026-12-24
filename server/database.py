@@ -14,8 +14,10 @@ def now_iso() -> str:
 
 
 def get_conn() -> sqlite3.Connection:
-    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
+    conn = sqlite3.connect(DB_PATH, timeout=5.0, check_same_thread=False)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL;")
+    conn.execute("PRAGMA busy_timeout=5000;")
     return conn
 
 
@@ -71,6 +73,13 @@ def init_db(default_device_id: str = "garden_01") -> None:
             created_at TEXT NOT NULL
         )
         """
+    )
+
+    cur.execute(
+        "CREATE INDEX IF NOT EXISTS idx_sensor_logs_dev_time ON sensor_logs(device_id, created_at)"
+    )
+    cur.execute(
+        "CREATE INDEX IF NOT EXISTS idx_command_logs_dev_time ON command_logs(device_id, created_at)"
     )
 
     # Đảm bảo tồn tại bản ghi mặc định cho thiết bị chính
@@ -335,3 +344,164 @@ def get_command_logs(device_id: str = "garden_01", limit: int = 30) -> List[Dict
         }
         for r in rows
     ]
+
+
+def _normalize_payload_json(payload_obj: Any) -> str:
+    if isinstance(payload_obj, str):
+        try:
+            payload_obj = json.loads(payload_obj)
+        except Exception:
+            return payload_obj
+    if payload_obj is None:
+        payload_obj = {}
+    return json.dumps(payload_obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def merge_synced_snapshot(
+    device_id: str,
+    status_data: Optional[Dict[str, Any]] = None,
+    history_items: Optional[List[Dict[str, Any]]] = None,
+    log_items: Optional[List[Dict[str, Any]]] = None,
+    preserve_offline: bool = True,
+) -> Dict[str, Any]:
+    """
+    Đồng bộ idempotent trạng thái thiết bị, ngưỡng AUTO, lịch sử cảm biến và nhật ký lệnh
+    từ server chính sang SQLite cục bộ mà không nhân đôi bản ghi.
+    """
+    init_db(device_id)
+    conn = get_conn()
+    cur = conn.cursor()
+
+    state_updated = False
+    if status_data:
+        relays = status_data.get("relays") or {}
+        thresholds = status_data.get("thresholds") or {}
+        online_val = 0 if preserve_offline else int(bool(status_data.get("online", False)))
+        cur.execute(
+            """
+            INSERT INTO device_state (
+                device_id, temp, hum, soil_raw, soil_pct,
+                pump, fan, led, mode,
+                soil_dry_pct, soil_wet_pct, temp_high_c, temp_low_c,
+                online, last_seen
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(device_id) DO UPDATE SET
+                temp=excluded.temp,
+                hum=excluded.hum,
+                soil_raw=excluded.soil_raw,
+                soil_pct=excluded.soil_pct,
+                pump=excluded.pump,
+                fan=excluded.fan,
+                led=excluded.led,
+                mode=excluded.mode,
+                soil_dry_pct=excluded.soil_dry_pct,
+                soil_wet_pct=excluded.soil_wet_pct,
+                temp_high_c=excluded.temp_high_c,
+                temp_low_c=excluded.temp_low_c,
+                online=excluded.online,
+                last_seen=excluded.last_seen
+            """,
+            (
+                device_id,
+                float(status_data.get("temp", 0.0)),
+                float(status_data.get("hum", 0.0)),
+                int(status_data.get("soil_raw", 0)),
+                int(status_data.get("soil_pct", 0)),
+                int(bool(relays.get("pump", False))),
+                int(bool(relays.get("fan", False))),
+                int(bool(relays.get("led", False))),
+                str(status_data.get("mode", "AUTO")),
+                int(thresholds.get("soil_dry_pct", 35)),
+                int(thresholds.get("soil_wet_pct", 65)),
+                float(thresholds.get("temp_high_c", 32.0)),
+                float(thresholds.get("temp_low_c", 29.0)),
+                online_val,
+                str(status_data.get("last_seen", "")),
+            ),
+        )
+        state_updated = True
+
+    history_added = 0
+    if history_items:
+        existing_ts = {
+            row["created_at"]
+            for row in cur.execute(
+                "SELECT created_at FROM sensor_logs WHERE device_id = ?",
+                (device_id,),
+            ).fetchall()
+        }
+        for item in history_items:
+            created_at = str(item.get("created_at", "")).strip()
+            if not created_at or created_at in existing_ts:
+                continue
+            cur.execute(
+                """
+                INSERT INTO sensor_logs (device_id, temp, hum, soil_raw, soil_pct, created_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    device_id,
+                    float(item.get("temp", 0.0)),
+                    float(item.get("hum", 0.0)),
+                    int(item.get("soil_raw", 0)),
+                    int(item.get("soil_pct", 0)),
+                    created_at,
+                ),
+            )
+            existing_ts.add(created_at)
+            history_added += 1
+
+    logs_added = 0
+    if log_items:
+        existing_counts: Dict[tuple, int] = {}
+        for row in cur.execute(
+            """
+            SELECT source, action, payload_json, status, created_at
+            FROM command_logs
+            WHERE device_id = ?
+            """,
+            (device_id,),
+        ).fetchall():
+            sig = (
+                row["source"],
+                row["action"],
+                _normalize_payload_json(row["payload_json"]),
+                row["status"],
+                row["created_at"],
+            )
+            existing_counts[sig] = existing_counts.get(sig, 0) + 1
+
+        remote_counts: Dict[tuple, int] = {}
+        for item in reversed(log_items):
+            source = str(item.get("source", ""))
+            action = str(item.get("action", ""))
+            payload_obj = item.get("payload")
+            if payload_obj is None:
+                payload_obj = {}
+            payload_norm = _normalize_payload_json(payload_obj)
+            payload_store = json.dumps(payload_obj, ensure_ascii=False)
+            status = str(item.get("status", ""))
+            created_at = str(item.get("created_at", "")).strip()
+            if not created_at:
+                continue
+            sig = (source, action, payload_norm, status, created_at)
+            remote_counts[sig] = remote_counts.get(sig, 0) + 1
+            if remote_counts[sig] <= existing_counts.get(sig, 0):
+                continue
+            cur.execute(
+                """
+                INSERT INTO command_logs (device_id, source, action, payload_json, status, created_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (device_id, source, action, payload_store, status, created_at),
+            )
+            logs_added += 1
+
+    conn.commit()
+    conn.close()
+    return {
+        "state_updated": state_updated,
+        "history_added": history_added,
+        "logs_added": logs_added,
+    }

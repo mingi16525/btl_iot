@@ -5,6 +5,7 @@ import hmac
 import html as html_lib
 import json
 import os
+import socket
 import time
 from typing import Any, Dict, List, Literal, Optional, Set
 from urllib.parse import parse_qs, urlencode
@@ -18,10 +19,14 @@ from pydantic import BaseModel, Field
 
 import database as db
 
-load_dotenv()
+_SERVER_DIR = os.path.dirname(os.path.abspath(__file__))
+load_dotenv(os.path.join(_SERVER_DIR, ".env"))
+load_dotenv(os.path.join(_SERVER_DIR, ".env.backup"), override=False)
 
 SERVER_HOST = os.getenv("SERVER_HOST", "0.0.0.0")
 SERVER_PORT = int(os.getenv("SERVER_PORT", "8910"))
+SERVER_ROLE = os.getenv("SERVER_ROLE", "primary")
+SERVER_NODE_NAME = os.getenv("SERVER_NODE_NAME", socket.gethostname())
 DEFAULT_DEVICE_ID = os.getenv("DEVICE_ID", "garden_01")
 DEVICE_TOKEN = os.getenv("DEVICE_TOKEN", "smartgarden_secret_2026")
 PUBLIC_DOMAIN = os.getenv("PUBLIC_DOMAIN", "https://iot.mlem.food")
@@ -323,6 +328,8 @@ async def health_check() -> Dict[str, Any]:
     return {
         "status": "ok",
         "service": "Smart Garden IoT Server",
+        "role": SERVER_ROLE,
+        "node_name": SERVER_NODE_NAME,
         "port": SERVER_PORT,
         "public_domain": PUBLIC_DOMAIN,
         "esp32_connected": list(hub.esp32_sockets.keys()),
