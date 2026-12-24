@@ -1,19 +1,19 @@
-\chapter{Xây dựng Server Backend, cơ sở dữ liệu và Web Dashboard}
+\chapter[Server Backend, CSDL và Web Dashboard]{Xây dựng Server Backend, cơ sở dữ liệu và Web Dashboard}
 
 \section{Kiến trúc Backend FastAPI và ConnectionHub}
 
-Máy chủ trung tâm được phát triển bằng ngôn ngữ Python sử dụng framework bất đồng bộ \textbf{FastAPI} kết hợp máy chủ ASGI \textbf{Uvicorn} lắng nghe tại cổng riêng \texttt{8910} (\texttt{server/main.py}). Trung tâm điều phối truyền thông thời gian thực của Backend là lớp \texttt{ConnectionHub}, đảm nhiệm bốn tác vụ chính:
+Máy chủ trung tâm được phát triển bằng ngôn ngữ Python sử dụng framework bất đồng bộ \textbf{FastAPI}~\cite{fastapi} kết hợp máy chủ ASGI \textbf{Uvicorn} lắng nghe tại cổng riêng \texttt{8910} (\texttt{server/main.py}). Trung tâm điều phối truyền thông thời gian thực của Backend là lớp \texttt{ConnectionHub}, đảm nhiệm bốn tác vụ chính:
 
 \begin{itemize}
     \item \textbf{Quản lý kênh WebSocket thiết bị (\texttt{esp32\_sockets}):} Xác thực tham số \texttt{token} đối chiếu với biến môi trường \texttt{DEVICE\_TOKEN}; đóng kết nối cũ nếu thiết bị mở lại phiên mới; tự động cập nhật trạng thái \texttt{online = True} và đẩy ngay gói tin \texttt{config} (gồm chế độ hiện hành và bốn ngưỡng \texttt{AUTO}) xuống ESP32 ngay khi thiết bị vừa kết nối.
     \item \textbf{Quản lý kênh WebSocket người dùng (\texttt{client\_sockets}):} Khi trình duyệt Web hoặc ứng dụng Flutter kết nối tới \texttt{/ws/client}, máy chủ gửi ngay gói \texttt{init} chứa trạng thái mới nhất cùng 15 nhật ký lệnh gần nhất, sau đó phát quảng bá (\textit{broadcast}) mỗi khi có bản tin \texttt{telemetry}, \texttt{state} hoặc \texttt{ack} mới.
-    \item \textbf{Kiểm soát tần suất lưu lịch sử (Throttling):} Dù ESP32 gửi \texttt{telemetry} mỗi 2 giây để giao diện cập nhật mượt mà, \texttt{ConnectionHub} theo dõi mốc \texttt{last\_history\_saved} và chỉ ghi thêm bản ghi lịch sử vào bảng \texttt{sensor\_logs} sau mỗi \texttt{SENSOR\_LOG\_INTERVAL\_SEC = 10} giây, giúp tối ưu dung lượng đĩa và tốc độ truy vấn biểu đồ.
-    \item \textbf{Tác vụ hẹn giờ tắt bơm dự phòng phía máy chủ (\texttt{\_auto\_off\_pump}):} Khi nhận yêu cầu bật bơm có tham số \texttt{duration\_s} (1--60 giây), ngoài hẹn giờ tại ESP32, Backend tạo một \texttt{asyncio.Task} đếm ngược độc lập để chủ động gửi lệnh tắt bơm và cập nhật trạng thái đồng nhất cho toàn bộ client.
+    \item \textbf{Kiểm soát tần suất lưu lịch sử (Throttling):} Dù ESP32 gửi \texttt{telemetry} mỗi 2 giây để giao diện cập nhật mượt mà, \texttt{ConnectionHub} theo dõi mốc \texttt{last\_history\_saved} và chỉ ghi thêm bản ghi lịch sử vào bảng \texttt{sensor\_logs} sau mỗi \texttt{SENSOR\_LOG\_\allowbreak{}INTERVAL\_SEC = 10} giây, giúp tối ưu dung lượng đĩa và tốc độ truy vấn biểu đồ.
+    \item \textbf{Tác vụ hẹn giờ tắt bơm dự phòng phía máy chủ (\texttt{\_auto\_off\_pump}):} Khi nhận yêu cầu bật bơm có tham số \texttt{duration\_s} (1--60 giây trên API; khi thực thi thực tế Firmware ESP32 luôn kẹp trần tối đa 30 giây/đợt theo \texttt{PUMP\_MAX\_RUN\_MS}), Backend tạo thêm một \texttt{asyncio.Task} đếm ngược độc lập để chủ động gửi lệnh tắt bơm và cập nhật trạng thái đồng nhất cho toàn bộ client.
 \end{itemize}
 
 \section{Thiết kế cơ sở dữ liệu SQLite}
 
-Tầng lưu trữ được cài đặt trong tệp \texttt{server/database.py} sử dụng cơ sở dữ liệu quan hệ nhúng SQLite (\texttt{smart\_garden.db}) với chuẩn thời gian múi giờ Việt Nam (\texttt{UTC+7}). Cơ sở dữ liệu bao gồm ba bảng chính liên kết logic theo định danh thiết bị \texttt{device\_id} (Hình~\ref{fig:sqlite_erd}):
+Tầng lưu trữ được cài đặt trong tệp \texttt{server/database.py} sử dụng cơ sở dữ liệu quan hệ nhúng \textbf{SQLite}~\cite{sqlite} (\texttt{smart\_garden.db}) với chuẩn thời gian múi giờ Việt Nam (\texttt{UTC+7}). Cơ sở dữ liệu bao gồm ba bảng chính liên kết logic theo định danh thiết bị \texttt{device\_id} (Hình~\ref{fig:sqlite_erd}):
 
 \begin{figure}[H]
     \centering
@@ -25,7 +25,7 @@ Tầng lưu trữ được cài đặt trong tệp \texttt{server/database.py} s
 \begin{itemize}
     \item \textbf{Bảng \texttt{device\_state}:} Lưu một bản ghi trạng thái hiện tại duy nhất cho mỗi \texttt{device\_id} (mặc định \texttt{garden\_01}), cập nhật nguyên tử bằng câu lệnh \texttt{INSERT ... ON CONFLICT(device\_id) DO UPDATE} giúp giảm thiểu xung đột khóa ghi.
     \item \textbf{Bảng \texttt{sensor\_logs}:} Lưu trữ chuỗi thời gian dữ liệu cảm biến (\texttt{temp}, \texttt{hum}, \texttt{soil\_raw}, \texttt{soil\_pct}, \texttt{created\_at}) phục vụ vẽ biểu đồ lịch sử theo khung 1--168 giờ.
-    \item \textbf{Bảng \texttt{command\_logs}:} Ghi vết mọi yêu cầu điều khiển và cập nhật cấu hình kèm nguồn phát (\texttt{web}, \texttt{mobile\_app}, \texttt{gemini\_deeplink}, \texttt{gemini\_assistant}, \texttt{server\_timer}), nội dung JSON và trạng thái giao nhận (\texttt{sent\_to\_esp32} hoặc \texttt{saved\_esp32\_offline}).
+    \item \textbf{Bảng \texttt{command\_logs}:} Ghi vết mọi yêu cầu điều khiển và cập nhật cấu hình kèm nguồn phát (\texttt{web}, \texttt{mobile\_app}, \texttt{google\_home\_gemini}, \texttt{server\_timer}), nội dung JSON và trạng thái giao nhận (\texttt{sent\_to\_esp32} hoặc \texttt{saved\_esp32\_offline}).
 \end{itemize}
 
 \section{Thiết kế REST API và kênh WebSocket}
@@ -43,9 +43,9 @@ Toàn bộ giao diện lập trình ứng dụng được kiểm tra dữ liệu
         \midrule
         \texttt{GET} & \texttt{/} & Trả về giao diện Web Dashboard (\texttt{static/index.html}). \\
         \addlinespace[2pt]
-        \texttt{GET} & \texttt{/.well-known/assetlinks.json} & Tệp Digital Asset Links xác thực Android App Link (package + SHA-256) cho tên miền \texttt{iot.mlem.food}. \\
+        \texttt{GET} & \texttt{/control} & Trang điều khiển nhanh qua tham số truy vấn và đích chuyển hướng cho \textit{Android App Links} (\texttt{https://iot.mlem.food/control?...}). \\
         \addlinespace[2pt]
-        \texttt{GET} & \texttt{/control} & Trang chuyển hướng dự phòng cho App Link (\texttt{https://iot.mlem.food/control?...}) sang \texttt{smartgarden://} / \texttt{intent://}. \\
+        \texttt{GET} & \nolinkurl{/.well-known/assetlinks.json} & Khai báo tệp \textit{Digital Asset Links} xác thực chữ ký ứng dụng Android Flutter với tên miền \texttt{iot.mlem.food}. \\
         \addlinespace[2pt]
         \texttt{GET} & \texttt{/download/apk} & Cho phép tải trực tiếp bộ cài ứng dụng Android \texttt{VuonThongMinh\_IoT.apk}. \\
         \addlinespace[2pt]
@@ -61,6 +61,12 @@ Toàn bộ giao diện lập trình ứng dụng được kiểm tra dữ liệu
         \addlinespace[2pt]
         \texttt{POST} & \texttt{/api/config} & Cập nhật 4 ngưỡng tự động (\texttt{soil\_dry\_pct}, \texttt{soil\_wet\_pct}, \texttt{temp\_high\_c}, \texttt{temp\_low\_c}) và đồng bộ ngay xuống ESP32. \\
         \addlinespace[2pt]
+        \texttt{GET/POST} & \texttt{/smarthome/oauth/\allowbreak{}authorize} & Trang xác nhận liên kết tài khoản OAuth 2.0 (Google Home Account Linking), kiểm tra \texttt{client\_id}, \texttt{redirect\_uri} và cấp mã \texttt{code} ký HMAC-SHA256. \\
+        \addlinespace[2pt]
+        \texttt{POST} & \texttt{/smarthome/oauth/\allowbreak{}token} & Cấp phát và làm mới \texttt{access\_token} / \texttt{refresh\_token} chuẩn OAuth 2.0 (hỗ trợ Form, JSON và HTTP Basic Auth). \\
+        \addlinespace[2pt]
+        \texttt{POST} & \texttt{/smarthome/\allowbreak{}fulfillment} & Endpoint Google Smart Home Cloud-to-cloud (xác thực Bearer token) xử lý 4 intent \texttt{SYNC}, \texttt{QUERY}, \texttt{EXECUTE}, \texttt{DISCONNECT} cho 5 thiết bị vườn. \\
+        \addlinespace[2pt]
         \texttt{WSS} & \texttt{/ws/esp32} & Kênh WebSocket song công có xác thực \texttt{token} dành riêng cho vi điều khiển ESP32. \\
         \addlinespace[2pt]
         \texttt{WSS} & \texttt{/ws/client} & Kênh WebSocket đẩy dữ liệu thời gian thực tới Web Dashboard và ứng dụng Flutter (hỗ trợ \texttt{ping}/\texttt{pong}). \\
@@ -68,9 +74,21 @@ Toàn bộ giao diện lập trình ứng dụng được kiểm tra dữ liệu
     \end{tabularx}
 \end{table}
 
+\textbf{Lưu ý về rủi ro bảo mật ở phiên bản thực nghiệm:} Trong khi kênh \texttt{/ws/esp32} xác thực bằng \texttt{DEVICE\_TOKEN} và nhóm endpoint \texttt{/smarthome/*} áp dụng đầy đủ OAuth 2.0 (HMAC-SHA256 + Bearer Token), các endpoint \texttt{POST /api/control}, \texttt{POST /api/config} và \texttt{GET /control} hiện chưa yêu cầu đăng nhập người dùng. Do tên miền \texttt{https://iot.mlem.food} được công bố công khai qua Cloudflare Tunnel, bất kỳ ai biết đường dẫn này đều có thể gửi lệnh bật/tắt bơm, quạt, đèn hoặc thay đổi ngưỡng \texttt{AUTO}. Phiên bản hiện tại phục vụ trình diễn nội bộ trong khuôn khổ bài tập lớn; khi triển khai thực tế cần bổ sung xác thực JWT/Session hoặc bảo vệ bằng Cloudflare Access (xem thêm Mục~7.2 và Mục~7.3).
+
+\section{Tích hợp Google Smart Home (Cloud-to-cloud) và OAuth 2.0}
+
+Để trợ lý ảo \textbf{Gemini} trên điện thoại Android có thể trực tiếp gọi lệnh điều khiển phần cứng từ bất kỳ màn hình nào thông qua tiện ích mở rộng \textbf{Google Home} mà không phụ thuộc nền tảng trung gian bên thứ ba, Backend tự triển khai đầy đủ chuẩn \textbf{Google Smart Home Cloud-to-cloud}~\cite{google_smart_home} ngay trong \texttt{server/main.py}:
+
+\begin{itemize}
+    \item \textbf{Xác thực OAuth 2.0 không trạng thái (Stateless HMAC-SHA256):} Hai endpoint \texttt{/smarthome/oauth/\allowbreak{}authorize} và \texttt{/smarthome/oauth/\allowbreak{}token} thực hiện cấp mã \texttt{authorization\_code} (hạn 10 phút), \texttt{access\_token} (hạn 1 giờ) và \texttt{refresh\_token} (hạn 365 ngày) được ký toàn vẹn bằng \texttt{HMAC-SHA256} (\texttt{SMART\_HOME\_TOKEN\_SECRET}). Cơ chế không lưu phiên trong RAM giúp liên kết Google Home không bị gián đoạn ngay cả khi khởi động lại máy chủ.
+    \item \textbf{Khóa miền chuyển hướng an toàn:} Chỉ chấp nhận \texttt{redirect\_uri} thuộc miền chính thức của Google (\nolinkurl{https://oauth-redirect.googleusercontent.com/r/...}), ngăn chặn lỗ hổng Open Redirect.
+    \item \textbf{Fulfillment 4 intent chuẩn cho 5 thiết bị logic:} Endpoint \texttt{POST /smarthome/\allowbreak{}fulfillment} xác thực \texttt{Authorization: Bearer} và ánh xạ 5 thiết bị trong phòng \textit{``Vườn thông minh''}: \texttt{garden\_01\_led} (\texttt{LIGHT}), \texttt{garden\_01\_fan} (\texttt{FAN}), \texttt{garden\_01\_pump} (\texttt{SWITCH}, tự động áp dụng hẹn giờ an toàn \texttt{SMART\_HOME\_\allowbreak{}PUMP\_DURATION\_SEC = 5} giây khi bật), \texttt{garden\_01\_auto} (\texttt{SWITCH} chuyển đổi \texttt{AUTO}/\allowbreak{}\texttt{MANUAL}) và \texttt{garden\_01\_sensor} (\texttt{SENSOR} chỉ đọc \texttt{Temperature\allowbreak{}Control} và \texttt{Humidity\allowbreak{}Setting}). Khi nhận lệnh \texttt{EXECUTE}, máy chủ gọi tái sử dụng trực tiếp hàm \texttt{api\_control()} với \texttt{source = "google\_home\_gemini"}, đồng thời phát quảng bá WebSocket để Web Dashboard và ứng dụng Flutter cập nhật trạng thái tức thì.
+\end{itemize}
+
 \section{Triển khai truy cập từ xa qua Cloudflare Tunnel}
 
-Để ESP32 và điện thoại Android có thể kết nối từ bất kỳ mạng 4G/5G hay Wi-Fi bên ngoài nào mà không cần mở cổng (Port Forwarding) trên router hay thuê máy chủ VPS đắt đỏ, nhóm triển khai \textbf{Cloudflare Tunnel} (\texttt{server/cloudflare\_iot\_mlem\_food.yml}) ánh xạ tên miền công khai \texttt{https://iot.mlem.food} trực tiếp tới dịch vụ nội bộ \texttt{http://localhost:8910}. Mọi kết nối từ Internet tới Cloudflare đều được bọc tự động trong lớp mã hóa TLS (HTTPS và WSS cổng 443), giúp đơn giản hóa triển khai và nâng cao an toàn truyền thông.
+Để ESP32 và điện thoại Android có thể kết nối từ bất kỳ mạng 4G/5G hay Wi-Fi bên ngoài nào mà không cần mở cổng (Port Forwarding) trên router hay thuê máy chủ VPS đắt đỏ, nhóm triển khai \textbf{Cloudflare Tunnel}~\cite{cloudflare_tunnel} (\texttt{server/cloudflare\_iot\_mlem\_food.yml}) ánh xạ tên miền công khai \texttt{https://iot.mlem.food} trực tiếp tới dịch vụ nội bộ \texttt{http://localhost:8910}. Mọi kết nối từ Internet tới Cloudflare đều được bọc tự động trong lớp mã hóa TLS (HTTPS và WSS cổng 443), giúp đơn giản hóa triển khai và nâng cao an toàn truyền thông.
 
 \begin{lstlisting}[style=codestyle, caption={Cấu hình định tuyến Ingress của Cloudflare Tunnel (\texttt{cloudflare\_iot\_mlem\_food.yml})}]
 ingress:
@@ -81,17 +99,16 @@ ingress:
 
 Hình~\ref{fig:server_deploy} minh họa trạng thái khởi chạy thành công của FastAPI Server cùng kết quả kiểm tra endpoint \texttt{/api/health} qua tên miền công khai.
 
-% [CAN THAY ANH CHUP THAT]: Ghi de file images/fig_4_2_trien_khai_server_cloudflare.png
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.92\textwidth]{images/fig_4_2_trien_khai_server_cloudflare.png}
+    \includegraphics[width=0.95\textwidth]{images/fig_4_2_trien_khai_server_cloudflare.png}
     \caption{Kết quả khởi chạy Backend FastAPI (cổng 8910) và kiểm tra Cloudflare Tunnel tại \texttt{https://iot.mlem.food/api/health}}
     \label{fig:server_deploy}
 \end{figure}
 
 \section{Xây dựng Web Dashboard thời gian thực}
 
-Web Dashboard (\texttt{server/static/index.html}) được xây dựng theo phong cách giao diện tối (Dark Mode) sử dụng Tailwind CSS và thư viện biểu đồ Chart.js 4.4.3, gồm năm khu vực chức năng trực quan trên một màn hình đáp ứng đa kích thước (Responsive):
+Web Dashboard (\texttt{server/static/index.html}) được xây dựng theo phong cách giao diện tối (Dark Mode) sử dụng Tailwind CSS và thư viện biểu đồ \textbf{Chart.js 4.4.3}~\cite{chartjs}, gồm năm khu vực chức năng trực quan trên một màn hình đáp ứng đa kích thước (Responsive):
 
 \begin{enumerate}
     \item \textbf{Thanh tiêu đề và trạng thái:} Hiển thị huy hiệu trạng thái kết nối WebSocket Server, trạng thái \texttt{ESP32: ONLINE/OFFLINE}, nút chuyển nhanh chế độ \texttt{AUTO}/\texttt{MANUAL} và nút tải trực tiếp bộ cài \textit{``Tải App Android (.apk)''}.
@@ -101,10 +118,9 @@ Web Dashboard (\texttt{server/static/index.html}) được xây dựng theo phon
     \item \textbf{Cấu hình ngưỡng \texttt{AUTO} và nhật ký lệnh:} Cho phép thay đổi 4 ngưỡng tự động đồng bộ xuống ESP32 và theo dõi tức thời bảng lịch sử các lệnh phát đi từ Web, Mobile App, Gemini hay bộ hẹn giờ Server.
 \end{enumerate}
 
-% [CAN THAY ANH CHUP THAT]: Ghi de file images/fig_4_3_giao_dien_web_dashboard.png
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth]{images/fig_4_3_giao_dien_web_dashboard.png}
+    \includegraphics[width=0.98\textwidth]{images/fig_4_3_giao_dien_web_dashboard.png}
     \caption{Giao diện Web Dashboard thời gian thực tại địa chỉ \texttt{https://iot.mlem.food}}
     \label{fig:web_dashboard}
 \end{figure}

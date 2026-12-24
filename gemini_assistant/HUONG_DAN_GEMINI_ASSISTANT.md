@@ -1,51 +1,57 @@
 # Cấu hình Gemini Assistant cho Smart Garden IoT
 
-Thư mục này chứa các file cấu hình để kết nối **Trợ lý ảo Gemini** với hệ thống **Vườn Thông Minh IoT** (`https://iot.mlem.food` và App Android `com.iot.smartgarden.smart_garden_app`).
+Thư mục này chứa bộ tài liệu và cấu hình kết nối **Trợ lý ảo Gemini** với hệ thống **Vườn Thông Minh IoT** (`https://iot.mlem.food` và App Android `com.iot.smartgarden.smart_garden_app`).
 
-## 1. Danh sách file cấu hình
-- **`gemini_assistant_config.json`**: File cấu hình tổng hợp gồm `system_instruction`, `tools` (`functionDeclarations` chuẩn Gemini API Function Calling), `endpoint_bindings` (ánh xạ sang REST API của `server/main.py`) và `android_voice_routines` (danh sách câu lệnh giọng nói kèm **Verified Android App Link HTTPS** `https://iot.mlem.food/control?...` và Deep Link dự phòng `smartgarden://control?...`).
-- **`openapi_gemini.yaml`**: Đặc tả OpenAPI 3.0.3 cho server `https://iot.mlem.food` (dùng khi import Tool/Action vào các nền tảng hỗ trợ OpenAPI).
+## 1. Danh sách file cấu hình & hướng dẫn
+- **`HUONG_DAN_GOOGLE_HOME_GEMINI.md`** *(Khuyên dùng)*: Hướng dẫn kết nối **Google Smart Home (Cloud-to-cloud)** giữa server `https://iot.mlem.food` và ứng dụng **Google Home** để gọi **Gemini từ bất kỳ màn hình nào** tự động bật/tắt thiết bị ESP32 mà không cần mở app hay chạm thêm nút nào.
+- **`SKILL_quan_ly_vuon_thong_minh.md`**: Nội dung Skill `quản-lý-vườn-thông-minh` trên Gemini (ưu tiên gọi công cụ `@Google Home` cho 5 thiết bị vườn, dùng App Link làm phương án dự phòng khi cần tưới theo số giây tùy chỉnh).
+- **`HUONG_DAN_PLAY_CONSOLE_INTERNAL_TESTING.md`**: Hướng dẫn đẩy `.aab` lên Google Play Console Internal Testing và xác minh Digital Asset Links (`/.well-known/assetlinks.json`).
+- **`gemini_assistant_config.json`** & **`openapi_gemini.yaml`**: Bộ đặc tả `system_instruction`, `functionDeclarations` chuẩn Gemini API Function Calling và OpenAPI 3.0.3 cho `https://iot.mlem.food`.
 
 ---
 
-## 2. Cách 1 (Khuyên dùng) — Verified Android App Links HTTPS cho Gemini (`open_url`)
+## 2. Cách 1 (Khuyên dùng — Tự động 100%) — Google Smart Home Cloud-to-cloud + Extension Google Home trên Gemini
 
-Ứng dụng Gemini trên Android thường chặn tự động mở custom scheme (`smartgarden://...`), nhưng **cho phép `open_url` mở thẳng URL `https://...` đã xác thực (Android App Links)**.
+Trên Android 16, ứng dụng Gemini không cho phép app bên thứ ba tự bấm UI hay gọi `open_url` ra domain tùy chỉnh, nhưng **hỗ trợ sẵn Extension Google Home**. Server `https://iot.mlem.food` đã mở sẵn bộ endpoint chuẩn Google Smart Home:
+- **OAuth 2.0 Authorization URL:** `https://iot.mlem.food/smarthome/oauth/authorize`
+- **OAuth 2.0 Token URL:** `https://iot.mlem.food/smarthome/oauth/token`
+- **Cloud Fulfillment URL:** `https://iot.mlem.food/smarthome/fulfillment` (`SYNC`, `QUERY`, `EXECUTE`, `DISCONNECT`)
 
-Server `https://iot.mlem.food` đã cung cấp sẵn:
-- **`https://iot.mlem.food/.well-known/assetlinks.json`** — Tệp xác thực Digital Asset Links khớp package `com.iot.smartgarden.smart_garden_app` và SHA-256 của khóa ký APK.
-- **`https://iot.mlem.food/control?...`** — Trang chuyển hướng dự phòng sang `smartgarden://control?...` / `intent://` khi mở trên trình duyệt thường.
+Sau khi liên kết dịch vụ `[test] Vuon Thong Minh` trong ứng dụng Google Home (chi tiết từng bước tại `HUONG_DAN_GOOGLE_HOME_GEMINI.md`), 5 thiết bị xuất hiện trong phòng **Vườn thông minh**:
 
-### Bảng ánh xạ URL cho Skill `quản-lý-vườn-thông-minh` / Gemini Routine
-
-| Hành động | Khẩu lệnh gợi ý | Verified Android App Link (HTTPS) |
+| Thiết bị trên Google Home | Loại (`type`) | Khẩu lệnh tiếng Việt với Gemini |
 | :--- | :--- | :--- |
-| Tưới cây 5 giây | `"Bật máy bơm"` / `"Tưới cây"` | `https://iot.mlem.food/control?device=pump&state=on&duration=5` |
-| Tắt máy bơm | `"Tắt máy bơm"` / `"Ngừng tưới"` | `https://iot.mlem.food/control?device=pump&state=off` |
-| Bật quạt | `"Bật quạt vườn"` / `"Bật quạt"` | `https://iot.mlem.food/control?device=fan&state=on` |
-| Tắt quạt | `"Tắt quạt vườn"` / `"Tắt quạt"` | `https://iot.mlem.food/control?device=fan&state=off` |
-| Bật đèn LED | `"Bật đèn vườn"` / `"Bật đèn"` | `https://iot.mlem.food/control?device=led&state=on` |
-| Tắt đèn LED | `"Tắt đèn vườn"` / `"Tắt đèn"` | `https://iot.mlem.food/control?device=led&state=off` |
-| Chế độ tự động | `"Chế độ tự động"` | `https://iot.mlem.food/control?mode=AUTO` |
-| Chế độ thủ công | `"Chế độ thủ công"` | `https://iot.mlem.food/control?mode=MANUAL` |
+| **`Đèn vườn`** (`garden_01_led`) | `LIGHT` (`OnOff`) | *"Bật đèn vườn"*, *"Tắt đèn vườn"* |
+| **`Quạt vườn`** (`garden_01_fan`) | `FAN` (`OnOff`) | *"Bật quạt vườn"*, *"Tắt quạt vườn"* |
+| **`Máy bơm`** (`garden_01_pump`) | `SWITCH` (`OnOff`) | *"Tưới cây"*, *"Bật máy bơm"* *(tự tắt sau 5s)*, *"Tắt máy bơm"* |
+| **`Chế độ tự động`** (`garden_01_auto`) | `SWITCH` (`OnOff`) | *"Bật chế độ tự động"*, *"Tắt chế độ tự động"* |
+| **`Cảm biến vườn`** (`garden_01_sensor`) | `SENSOR` (`Temp` + `Humidity`) | *"Nhiệt độ / Độ ẩm cảm biến vườn bao nhiêu?"* |
 
-### Các bước kích hoạt & kiểm tra trên điện thoại Android
-
-1. **Khởi động Server `iot.mlem.food`** và kiểm tra `https://iot.mlem.food/.well-known/assetlinks.json` trả về JSON hợp lệ (HTTP 200).
-2. **Cài bản APK mới** (`VuonThongMinh_IoT.apk` từ `/download/apk` hoặc `share/VuonThongMinh_IoT.apk`) khi điện thoại có kết nối Internet để Android tự xác thực `autoVerify="true"`.
-3. **Kiểm tra trạng thái xác thực trên điện thoại:**
-   - Vào **Cài đặt** → **Ứng dụng** → **Vườn Thông Minh** → **Mở theo mặc định (Open by default)** → xác nhận `iot.mlem.food` đã được tick chọn.
-   - Hoặc kiểm tra nhanh qua ADB:
-     ```powershell
-     adb shell pm get-app-links com.iot.smartgarden.smart_garden_app
-     adb shell am start -a android.intent.action.VIEW -d "https://iot.mlem.food/control?device=pump&state=on&duration=5"
-     ```
-4. **Cập nhật Skill `quản-lý-vườn-thông-minh` trên Gemini:** Yêu cầu Gemini cập nhật toàn bộ bảng ánh xạ trong skill sang các đường dẫn `https://iot.mlem.food/control?...` ở bảng trên để gọi `open_url` tự động mở app.
+Khi Gemini thực thi lệnh qua Google Home, server `iot.mlem.food` gửi lệnh ngay xuống ESP32 (`source = "google_home_gemini"`) và đồng bộ trạng thái thời gian thực tới App Flutter & Web Dashboard qua WebSocket.
 
 ---
 
-## 3. Cách 2 — Dùng với Gemini API / Google AI Studio (Function Calling)
+## 3. Cách 2 (Bổ trợ & Tùy biến số giây) — Verified Android App Links HTTPS & Google Shortcuts
+
+Server `https://iot.mlem.food` cung cấp đồng thời:
+- **`https://iot.mlem.food/.well-known/assetlinks.json`** — Tệp Digital Asset Links chứa đầy đủ mã SHA-256 của Google Play App Signing (`AD:17:...`, `50:92:...`, `22:09:...`), Upload Keystore (`57:B4:...`) và Debug Key (`39:D5:...`), đã xác minh `iot.mlem.food: verified` trên Android 16 và Google Play Console.
+- **`https://iot.mlem.food/control?...`** — Trang chuyển hướng dự phòng sang `smartgarden://control?...` / `intent://`.
+- **8 lối tắt động `androidx.core:core-google-shortcuts`** trong `MainActivity.kt` (`actions.intent.OPEN_APP_FEATURE`).
+
+### Bảng ánh xạ URL (dùng khi cần tưới theo số giây tùy chỉnh hoặc mở từ trình duyệt/shortcut)
+
+| Hành động | Verified Android App Link (HTTPS) |
+| :--- | :--- |
+| Tưới cây `X` giây (`1..60`) | `https://iot.mlem.food/control?device=pump&state=on&duration=5` |
+| Tắt máy bơm | `https://iot.mlem.food/control?device=pump&state=off` |
+| Bật / Tắt quạt | `https://iot.mlem.food/control?device=fan&state=on` / `off` |
+| Bật / Tắt đèn LED | `https://iot.mlem.food/control?device=led&state=on` / `off` |
+| Chế độ `AUTO` / `MANUAL` | `https://iot.mlem.food/control?mode=AUTO` / `MANUAL` |
+
+---
+
+## 4. Cách 3 — Dùng với Gemini API / Google AI Studio (Function Calling)
 
 Khi tích hợp trợ lý AI bằng Python/JS với `google-genai` SDK hoặc Google AI Studio:
-1. Nạp `system_instruction` và `tools` từ `gemini_assistant_config.json`.
+1. Nạp `system_instruction` và `tools` từ `gemini_assistant_config.json` (hoặc import `openapi_gemini.yaml`).
 2. Khi Gemini trả về `function_call` (`get_garden_status`, `control_garden_device`, `update_garden_thresholds`, `get_garden_history`), tra cứu `endpoint_bindings[name]` để gọi thẳng HTTP tới `https://iot.mlem.food`.

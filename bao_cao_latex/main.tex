@@ -4,12 +4,13 @@
 
 \begin{document}
 
-% Trang bia
-\pagenumbering{Alph}
+% Trang bia (khong danh so trang)
+\hypersetup{pageanchor=false}
 \input{chapters/00_cover}
+\hypersetup{pageanchor=true}
 
-% Phan mo dau (danh so La Ma)
-\pagenumbering{roman}
+% Danh so trang thong nhat kieu A-rap (1, 2, 3, ...) lien tuc tu dau den cuoi
+\pagenumbering{arabic}
 \input{chapters/00_preface}
 
 \tableofcontents
@@ -25,8 +26,7 @@
 \listoftables
 \clearpage
 
-% Noi dung chinh (danh so A-rap)
-\pagenumbering{arabic}
+% Noi dung chinh (tiep tuc danh so 1, 2, 3, ...)
 \input{chapters/01_gioi_thieu}
 \input{chapters/02_phan_tich_thiet_ke}
 \input{chapters/03_phan_cung_va_firmware}

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="pump_on_synonyms">
+        <item>Tưới cây</item>
+        <item>Tưới cây 5 giây</item>
+        <item>Bật máy bơm</item>
+        <item>Bật bơm</item>
+        <item>Bật bơm nước</item>
+        <item>Tưới nước</item>
+        <item>pump_on</item>
+        <item>water plants</item>
+    </string-array>
+
+    <string-array name="pump_off_synonyms">
+        <item>Tắt máy bơm</item>
+        <item>Tắt bơm</item>
+        <item>Ngừng tưới</item>
+        <item>Ngừng tưới cây</item>
+        <item>Dừng máy bơm</item>
+        <item>pump_off</item>
+        <item>stop pump</item>
+    </string-array>
+
+    <string-array name="fan_on_synonyms">
+        <item>Bật quạt</item>
+        <item>Bật quạt vườn</item>
+        <item>Bật quạt tản nhiệt</item>
+        <item>Mở quạt</item>
+        <item>fan_on</item>
+        <item>turn on fan</item>
+    </string-array>
+
+    <string-array name="led_on_synonyms">
+        <item>Bật đèn</item>
+        <item>Bật đèn vườn</item>
+        <item>Bật đèn quang hợp</item>
+        <item>Bật đèn LED</item>
+        <item>Mở đèn</item>
+        <item>led_on</item>
+        <item>turn on light</item>
+    </string-array>
+
+    <string-array name="mode_auto_synonyms">
+        <item>Chế độ tự động</item>
+        <item>Bật tự động</item>
+        <item>Chuyển chế độ tự động</item>
+        <item>Bật chế độ AUTO</item>
+        <item>mode_auto</item>
+        <item>auto mode</item>
+    </string-array>
+</resources>

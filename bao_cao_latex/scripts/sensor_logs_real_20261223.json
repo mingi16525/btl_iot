@@ -1,0 +1,3506 @@
+{
+  "device_id": "garden_01",
+  "hours": 24,
+  "items": [
+    {
+      "temp": 25.0,
+      "hum": 62.7,
+      "soil_raw": 1969,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:41:06"
+    },
+    {
+      "temp": 25.0,
+      "hum": 62.7,
+      "soil_raw": 1964,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:41:18"
+    },
+    {
+      "temp": 25.0,
+      "hum": 62.9,
+      "soil_raw": 1968,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:41:30"
+    },
+    {
+      "temp": 25.0,
+      "hum": 63.2,
+      "soil_raw": 1966,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:41:40"
+    },
+    {
+      "temp": 25.0,
+      "hum": 63.4,
+      "soil_raw": 1964,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:41:52"
+    },
+    {
+      "temp": 25.0,
+      "hum": 63.1,
+      "soil_raw": 1969,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:42:04"
+    },
+    {
+      "temp": 25.0,
+      "hum": 63.0,
+      "soil_raw": 1923,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 20:42:16"
+    },
+    {
+      "temp": 25.0,
+      "hum": 63.0,
+      "soil_raw": 1971,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:42:28"
+    },
+    {
+      "temp": 25.0,
+      "hum": 62.8,
+      "soil_raw": 1944,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 20:42:38"
+    },
+    {
+      "temp": 25.0,
+      "hum": 62.7,
+      "soil_raw": 1939,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 20:42:50"
+    },
+    {
+      "temp": 25.0,
+      "hum": 62.6,
+      "soil_raw": 1971,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:43:02"
+    },
+    {
+      "temp": 25.0,
+      "hum": 62.6,
+      "soil_raw": 1939,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 20:43:12"
+    },
+    {
+      "temp": 25.0,
+      "hum": 62.6,
+      "soil_raw": 1956,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:43:24"
+    },
+    {
+      "temp": 25.0,
+      "hum": 62.7,
+      "soil_raw": 1968,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:43:36"
+    },
+    {
+      "temp": 25.0,
+      "hum": 63.0,
+      "soil_raw": 1928,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 20:43:46"
+    },
+    {
+      "temp": 25.0,
+      "hum": 63.2,
+      "soil_raw": 1969,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:43:56"
+    },
+    {
+      "temp": 25.1,
+      "hum": 63.4,
+      "soil_raw": 1967,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:44:08"
+    },
+    {
+      "temp": 25.1,
+      "hum": 63.6,
+      "soil_raw": 1967,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:44:18"
+    },
+    {
+      "temp": 25.1,
+      "hum": 63.8,
+      "soil_raw": 1859,
+      "soil_pct": 73,
+      "created_at": "2026-12-23 20:44:28"
+    },
+    {
+      "temp": 25.1,
+      "hum": 63.7,
+      "soil_raw": 1972,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:44:40"
+    },
+    {
+      "temp": 25.1,
+      "hum": 63.5,
+      "soil_raw": 1932,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 20:44:50"
+    },
+    {
+      "temp": 25.1,
+      "hum": 63.5,
+      "soil_raw": 1971,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:45:02"
+    },
+    {
+      "temp": 25.1,
+      "hum": 63.4,
+      "soil_raw": 1973,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 20:45:14"
+    },
+    {
+      "temp": 25.1,
+      "hum": 63.3,
+      "soil_raw": 1903,
+      "soil_pct": 71,
+      "created_at": "2026-12-23 20:45:24"
+    },
+    {
+      "temp": 25.1,
+      "hum": 63.3,
+      "soil_raw": 1969,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:45:36"
+    },
+    {
+      "temp": 25.1,
+      "hum": 63.2,
+      "soil_raw": 1971,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:45:48"
+    },
+    {
+      "temp": 25.1,
+      "hum": 63.2,
+      "soil_raw": 1921,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 20:45:58"
+    },
+    {
+      "temp": 25.1,
+      "hum": 63.1,
+      "soil_raw": 1970,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:46:08"
+    },
+    {
+      "temp": 25.1,
+      "hum": 63.2,
+      "soil_raw": 1970,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:46:20"
+    },
+    {
+      "temp": 25.2,
+      "hum": 63.6,
+      "soil_raw": 1917,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 20:46:32"
+    },
+    {
+      "temp": 25.2,
+      "hum": 63.9,
+      "soil_raw": 1971,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:46:44"
+    },
+    {
+      "temp": 25.2,
+      "hum": 64.4,
+      "soil_raw": 1970,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:46:56"
+    },
+    {
+      "temp": 25.2,
+      "hum": 64.5,
+      "soil_raw": 1913,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 20:47:06"
+    },
+    {
+      "temp": 25.2,
+      "hum": 64.4,
+      "soil_raw": 1965,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:47:18"
+    },
+    {
+      "temp": 25.2,
+      "hum": 64.0,
+      "soil_raw": 1973,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 20:47:30"
+    },
+    {
+      "temp": 25.3,
+      "hum": 63.3,
+      "soil_raw": 1973,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 20:47:42"
+    },
+    {
+      "temp": 25.2,
+      "hum": 63.2,
+      "soil_raw": 1971,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:47:52"
+    },
+    {
+      "temp": 25.2,
+      "hum": 63.1,
+      "soil_raw": 1971,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:48:04"
+    },
+    {
+      "temp": 25.2,
+      "hum": 63.2,
+      "soil_raw": 1974,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 20:48:16"
+    },
+    {
+      "temp": 25.2,
+      "hum": 63.3,
+      "soil_raw": 1969,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:48:28"
+    },
+    {
+      "temp": 25.2,
+      "hum": 63.3,
+      "soil_raw": 1964,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:48:38"
+    },
+    {
+      "temp": 25.2,
+      "hum": 63.2,
+      "soil_raw": 1970,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:48:50"
+    },
+    {
+      "temp": 25.2,
+      "hum": 63.1,
+      "soil_raw": 1970,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:49:00"
+    },
+    {
+      "temp": 25.2,
+      "hum": 63.1,
+      "soil_raw": 1915,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 20:49:10"
+    },
+    {
+      "temp": 25.2,
+      "hum": 63.0,
+      "soil_raw": 1971,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:49:22"
+    },
+    {
+      "temp": 25.2,
+      "hum": 63.2,
+      "soil_raw": 1969,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:49:34"
+    },
+    {
+      "temp": 25.2,
+      "hum": 63.4,
+      "soil_raw": 1973,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 20:49:46"
+    },
+    {
+      "temp": 25.3,
+      "hum": 63.5,
+      "soil_raw": 1973,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 20:49:58"
+    },
+    {
+      "temp": 25.3,
+      "hum": 63.7,
+      "soil_raw": 1963,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:50:10"
+    },
+    {
+      "temp": 25.3,
+      "hum": 63.8,
+      "soil_raw": 1880,
+      "soil_pct": 72,
+      "created_at": "2026-12-23 20:50:22"
+    },
+    {
+      "temp": 25.3,
+      "hum": 63.6,
+      "soil_raw": 1973,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 20:50:34"
+    },
+    {
+      "temp": 25.3,
+      "hum": 63.5,
+      "soil_raw": 1944,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 20:50:44"
+    },
+    {
+      "temp": 25.3,
+      "hum": 63.4,
+      "soil_raw": 1976,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 20:50:56"
+    },
+    {
+      "temp": 25.3,
+      "hum": 63.4,
+      "soil_raw": 1975,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 20:51:06"
+    },
+    {
+      "temp": 25.3,
+      "hum": 63.6,
+      "soil_raw": 1930,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 20:51:18"
+    },
+    {
+      "temp": 25.3,
+      "hum": 63.7,
+      "soil_raw": 1977,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 20:51:30"
+    },
+    {
+      "temp": 25.3,
+      "hum": 63.8,
+      "soil_raw": 1970,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:51:42"
+    },
+    {
+      "temp": 25.3,
+      "hum": 63.9,
+      "soil_raw": 1975,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 20:51:54"
+    },
+    {
+      "temp": 25.3,
+      "hum": 63.9,
+      "soil_raw": 1970,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:52:06"
+    },
+    {
+      "temp": 25.4,
+      "hum": 63.9,
+      "soil_raw": 1970,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:52:16"
+    },
+    {
+      "temp": 25.5,
+      "hum": 63.9,
+      "soil_raw": 1928,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 20:52:26"
+    },
+    {
+      "temp": 25.4,
+      "hum": 64.0,
+      "soil_raw": 1975,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 20:52:36"
+    },
+    {
+      "temp": 25.5,
+      "hum": 64.0,
+      "soil_raw": 1976,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 20:52:48"
+    },
+    {
+      "temp": 25.4,
+      "hum": 64.1,
+      "soil_raw": 1973,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 20:52:58"
+    },
+    {
+      "temp": 25.4,
+      "hum": 63.9,
+      "soil_raw": 1972,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:53:10"
+    },
+    {
+      "temp": 25.4,
+      "hum": 64.0,
+      "soil_raw": 1973,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 20:53:20"
+    },
+    {
+      "temp": 25.4,
+      "hum": 64.0,
+      "soil_raw": 1976,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 20:53:32"
+    },
+    {
+      "temp": 25.4,
+      "hum": 64.1,
+      "soil_raw": 1923,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 20:53:42"
+    },
+    {
+      "temp": 25.4,
+      "hum": 64.2,
+      "soil_raw": 1974,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 20:53:54"
+    },
+    {
+      "temp": 25.4,
+      "hum": 64.3,
+      "soil_raw": 1975,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 20:54:06"
+    },
+    {
+      "temp": 25.4,
+      "hum": 64.3,
+      "soil_raw": 1975,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 20:54:16"
+    },
+    {
+      "temp": 25.4,
+      "hum": 64.4,
+      "soil_raw": 1971,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:54:26"
+    },
+    {
+      "temp": 25.4,
+      "hum": 64.4,
+      "soil_raw": 1973,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 20:54:36"
+    },
+    {
+      "temp": 25.4,
+      "hum": 64.4,
+      "soil_raw": 1968,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:54:48"
+    },
+    {
+      "temp": 25.4,
+      "hum": 64.4,
+      "soil_raw": 1969,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:54:58"
+    },
+    {
+      "temp": 25.4,
+      "hum": 64.4,
+      "soil_raw": 1912,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 20:55:08"
+    },
+    {
+      "temp": 25.5,
+      "hum": 64.2,
+      "soil_raw": 1970,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 20:55:20"
+    },
+    {
+      "temp": 25.4,
+      "hum": 64.2,
+      "soil_raw": 1974,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 20:55:30"
+    },
+    {
+      "temp": 25.5,
+      "hum": 64.0,
+      "soil_raw": 1860,
+      "soil_pct": 73,
+      "created_at": "2026-12-23 20:55:42"
+    },
+    {
+      "temp": 25.4,
+      "hum": 64.0,
+      "soil_raw": 1978,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 20:55:52"
+    },
+    {
+      "temp": 25.4,
+      "hum": 64.0,
+      "soil_raw": 1975,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 20:56:02"
+    },
+    {
+      "temp": 25.4,
+      "hum": 64.0,
+      "soil_raw": 1898,
+      "soil_pct": 71,
+      "created_at": "2026-12-23 20:56:14"
+    },
+    {
+      "temp": 25.5,
+      "hum": 64.0,
+      "soil_raw": 1909,
+      "soil_pct": 71,
+      "created_at": "2026-12-23 20:56:26"
+    },
+    {
+      "temp": 25.4,
+      "hum": 64.1,
+      "soil_raw": 1903,
+      "soil_pct": 71,
+      "created_at": "2026-12-23 20:56:36"
+    },
+    {
+      "temp": 25.5,
+      "hum": 64.4,
+      "soil_raw": 1912,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 20:56:48"
+    },
+    {
+      "temp": 25.5,
+      "hum": 64.5,
+      "soil_raw": 1915,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 20:57:00"
+    },
+    {
+      "temp": 25.6,
+      "hum": 64.6,
+      "soil_raw": 1917,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 20:57:10"
+    },
+    {
+      "temp": 25.5,
+      "hum": 64.7,
+      "soil_raw": 1876,
+      "soil_pct": 72,
+      "created_at": "2026-12-23 20:57:20"
+    },
+    {
+      "temp": 25.5,
+      "hum": 64.9,
+      "soil_raw": 1917,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 20:57:32"
+    },
+    {
+      "temp": 25.6,
+      "hum": 65.2,
+      "soil_raw": 1897,
+      "soil_pct": 71,
+      "created_at": "2026-12-23 20:57:42"
+    },
+    {
+      "temp": 25.7,
+      "hum": 65.2,
+      "soil_raw": 1881,
+      "soil_pct": 72,
+      "created_at": "2026-12-23 20:57:54"
+    },
+    {
+      "temp": 25.6,
+      "hum": 65.3,
+      "soil_raw": 1915,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 20:58:04"
+    },
+    {
+      "temp": 25.7,
+      "hum": 65.4,
+      "soil_raw": 1918,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 20:58:14"
+    },
+    {
+      "temp": 25.7,
+      "hum": 65.4,
+      "soil_raw": 1915,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 20:58:26"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.4,
+      "soil_raw": 1916,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 20:58:38"
+    },
+    {
+      "temp": 25.7,
+      "hum": 65.6,
+      "soil_raw": 1860,
+      "soil_pct": 73,
+      "created_at": "2026-12-23 20:58:50"
+    },
+    {
+      "temp": 25.7,
+      "hum": 65.7,
+      "soil_raw": 1917,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 20:59:00"
+    },
+    {
+      "temp": 25.7,
+      "hum": 65.8,
+      "soil_raw": 1919,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 20:59:12"
+    },
+    {
+      "temp": 25.7,
+      "hum": 65.8,
+      "soil_raw": 1876,
+      "soil_pct": 72,
+      "created_at": "2026-12-23 20:59:24"
+    },
+    {
+      "temp": 25.7,
+      "hum": 65.5,
+      "soil_raw": 1921,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 20:59:34"
+    },
+    {
+      "temp": 25.7,
+      "hum": 65.3,
+      "soil_raw": 1921,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 20:59:46"
+    },
+    {
+      "temp": 25.7,
+      "hum": 65.5,
+      "soil_raw": 1918,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 20:59:56"
+    },
+    {
+      "temp": 25.7,
+      "hum": 65.7,
+      "soil_raw": 1920,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:00:08"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.8,
+      "soil_raw": 1923,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:00:18"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.8,
+      "soil_raw": 1877,
+      "soil_pct": 72,
+      "created_at": "2026-12-23 21:00:28"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.7,
+      "soil_raw": 1920,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:00:40"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.8,
+      "soil_raw": 1918,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:00:50"
+    },
+    {
+      "temp": 25.8,
+      "hum": 66.1,
+      "soil_raw": 1919,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:01:00"
+    },
+    {
+      "temp": 25.8,
+      "hum": 66.2,
+      "soil_raw": 1925,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:01:12"
+    },
+    {
+      "temp": 25.8,
+      "hum": 66.2,
+      "soil_raw": 1924,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:01:22"
+    },
+    {
+      "temp": 25.8,
+      "hum": 66.2,
+      "soil_raw": 1926,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:01:34"
+    },
+    {
+      "temp": 25.8,
+      "hum": 66.0,
+      "soil_raw": 1923,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:01:44"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.8,
+      "soil_raw": 1923,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:01:56"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.9,
+      "soil_raw": 1865,
+      "soil_pct": 73,
+      "created_at": "2026-12-23 21:02:06"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.9,
+      "soil_raw": 1925,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:02:18"
+    },
+    {
+      "temp": 25.8,
+      "hum": 66.0,
+      "soil_raw": 1916,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:02:28"
+    },
+    {
+      "temp": 25.9,
+      "hum": 66.0,
+      "soil_raw": 1921,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:02:38"
+    },
+    {
+      "temp": 25.8,
+      "hum": 66.1,
+      "soil_raw": 1908,
+      "soil_pct": 71,
+      "created_at": "2026-12-23 21:02:50"
+    },
+    {
+      "temp": 25.8,
+      "hum": 66.1,
+      "soil_raw": 1919,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:03:02"
+    },
+    {
+      "temp": 25.8,
+      "hum": 66.2,
+      "soil_raw": 1918,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:03:12"
+    },
+    {
+      "temp": 25.9,
+      "hum": 66.1,
+      "soil_raw": 1911,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:03:22"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.7,
+      "soil_raw": 1921,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:03:32"
+    },
+    {
+      "temp": 25.9,
+      "hum": 65.3,
+      "soil_raw": 1858,
+      "soil_pct": 73,
+      "created_at": "2026-12-23 21:03:44"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.4,
+      "soil_raw": 1921,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:03:56"
+    },
+    {
+      "temp": 25.9,
+      "hum": 65.5,
+      "soil_raw": 1918,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:04:06"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.8,
+      "soil_raw": 1858,
+      "soil_pct": 73,
+      "created_at": "2026-12-23 21:04:18"
+    },
+    {
+      "temp": 25.9,
+      "hum": 65.9,
+      "soil_raw": 1920,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:04:28"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.9,
+      "soil_raw": 1921,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:04:40"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.9,
+      "soil_raw": 1924,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:04:50"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.9,
+      "soil_raw": 1923,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:05:00"
+    },
+    {
+      "temp": 25.9,
+      "hum": 66.0,
+      "soil_raw": 1918,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:05:10"
+    },
+    {
+      "temp": 25.8,
+      "hum": 66.2,
+      "soil_raw": 1834,
+      "soil_pct": 74,
+      "created_at": "2026-12-23 21:05:22"
+    },
+    {
+      "temp": 25.9,
+      "hum": 66.1,
+      "soil_raw": 1921,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:05:32"
+    },
+    {
+      "temp": 25.8,
+      "hum": 66.1,
+      "soil_raw": 1922,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:05:42"
+    },
+    {
+      "temp": 25.8,
+      "hum": 66.1,
+      "soil_raw": 1859,
+      "soil_pct": 73,
+      "created_at": "2026-12-23 21:05:52"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.9,
+      "soil_raw": 1918,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:06:04"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.9,
+      "soil_raw": 1922,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:06:14"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.6,
+      "soil_raw": 1862,
+      "soil_pct": 73,
+      "created_at": "2026-12-23 21:06:26"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.3,
+      "soil_raw": 1913,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:06:36"
+    },
+    {
+      "temp": 25.8,
+      "hum": 64.9,
+      "soil_raw": 1914,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:06:48"
+    },
+    {
+      "temp": 25.9,
+      "hum": 64.8,
+      "soil_raw": 1868,
+      "soil_pct": 72,
+      "created_at": "2026-12-23 21:07:00"
+    },
+    {
+      "temp": 25.8,
+      "hum": 64.8,
+      "soil_raw": 1917,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:07:10"
+    },
+    {
+      "temp": 25.9,
+      "hum": 65.0,
+      "soil_raw": 1916,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:07:22"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.3,
+      "soil_raw": 1893,
+      "soil_pct": 71,
+      "created_at": "2026-12-23 21:07:34"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.5,
+      "soil_raw": 1912,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:07:44"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.6,
+      "soil_raw": 1910,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:07:54"
+    },
+    {
+      "temp": 25.9,
+      "hum": 65.0,
+      "soil_raw": 1911,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:08:06"
+    },
+    {
+      "temp": 25.8,
+      "hum": 64.6,
+      "soil_raw": 1917,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:08:18"
+    },
+    {
+      "temp": 25.8,
+      "hum": 64.4,
+      "soil_raw": 1871,
+      "soil_pct": 72,
+      "created_at": "2026-12-23 21:08:30"
+    },
+    {
+      "temp": 25.8,
+      "hum": 64.8,
+      "soil_raw": 1832,
+      "soil_pct": 74,
+      "created_at": "2026-12-23 21:08:42"
+    },
+    {
+      "temp": 25.8,
+      "hum": 64.7,
+      "soil_raw": 1915,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:08:54"
+    },
+    {
+      "temp": 25.7,
+      "hum": 64.7,
+      "soil_raw": 1842,
+      "soil_pct": 74,
+      "created_at": "2026-12-23 21:09:04"
+    },
+    {
+      "temp": 25.7,
+      "hum": 65.0,
+      "soil_raw": 1918,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:09:16"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.4,
+      "soil_raw": 1913,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:09:28"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.6,
+      "soil_raw": 1911,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:09:40"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.7,
+      "soil_raw": 1920,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:09:50"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.8,
+      "soil_raw": 1913,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:10:00"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.8,
+      "soil_raw": 1802,
+      "soil_pct": 76,
+      "created_at": "2026-12-23 21:10:12"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.6,
+      "soil_raw": 1920,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:10:22"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.1,
+      "soil_raw": 1920,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:10:32"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.1,
+      "soil_raw": 1841,
+      "soil_pct": 74,
+      "created_at": "2026-12-23 21:10:42"
+    },
+    {
+      "temp": 25.7,
+      "hum": 65.1,
+      "soil_raw": 1913,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:10:54"
+    },
+    {
+      "temp": 25.7,
+      "hum": 65.1,
+      "soil_raw": 1918,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:11:04"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.3,
+      "soil_raw": 1850,
+      "soil_pct": 73,
+      "created_at": "2026-12-23 21:11:16"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.5,
+      "soil_raw": 1920,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:11:26"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.8,
+      "soil_raw": 1918,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:11:38"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.6,
+      "soil_raw": 1859,
+      "soil_pct": 73,
+      "created_at": "2026-12-23 21:11:50"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.4,
+      "soil_raw": 1918,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:12:00"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.2,
+      "soil_raw": 1916,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:12:12"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.2,
+      "soil_raw": 1868,
+      "soil_pct": 72,
+      "created_at": "2026-12-23 21:12:24"
+    },
+    {
+      "temp": 25.7,
+      "hum": 65.2,
+      "soil_raw": 1918,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:12:36"
+    },
+    {
+      "temp": 25.7,
+      "hum": 65.0,
+      "soil_raw": 1897,
+      "soil_pct": 71,
+      "created_at": "2026-12-23 21:12:46"
+    },
+    {
+      "temp": 25.7,
+      "hum": 65.3,
+      "soil_raw": 1915,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:12:58"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.6,
+      "soil_raw": 1898,
+      "soil_pct": 71,
+      "created_at": "2026-12-23 21:13:10"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.8,
+      "soil_raw": 1871,
+      "soil_pct": 72,
+      "created_at": "2026-12-23 21:13:20"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.5,
+      "soil_raw": 1917,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:13:32"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.5,
+      "soil_raw": 1920,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:13:44"
+    },
+    {
+      "temp": 25.9,
+      "hum": 65.7,
+      "soil_raw": 1910,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:13:56"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.9,
+      "soil_raw": 1921,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:14:08"
+    },
+    {
+      "temp": 25.8,
+      "hum": 66.0,
+      "soil_raw": 1912,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:14:20"
+    },
+    {
+      "temp": 25.8,
+      "hum": 66.0,
+      "soil_raw": 1876,
+      "soil_pct": 72,
+      "created_at": "2026-12-23 21:14:32"
+    },
+    {
+      "temp": 25.8,
+      "hum": 66.0,
+      "soil_raw": 1913,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:14:42"
+    },
+    {
+      "temp": 25.8,
+      "hum": 66.2,
+      "soil_raw": 1905,
+      "soil_pct": 71,
+      "created_at": "2026-12-23 21:14:54"
+    },
+    {
+      "temp": 25.8,
+      "hum": 66.2,
+      "soil_raw": 1888,
+      "soil_pct": 72,
+      "created_at": "2026-12-23 21:15:06"
+    },
+    {
+      "temp": 25.8,
+      "hum": 66.4,
+      "soil_raw": 1901,
+      "soil_pct": 71,
+      "created_at": "2026-12-23 21:15:18"
+    },
+    {
+      "temp": 25.8,
+      "hum": 66.4,
+      "soil_raw": 1863,
+      "soil_pct": 73,
+      "created_at": "2026-12-23 21:15:28"
+    },
+    {
+      "temp": 25.8,
+      "hum": 65.7,
+      "soil_raw": 1946,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 21:15:40"
+    },
+    {
+      "temp": 25.8,
+      "hum": 64.9,
+      "soil_raw": 1958,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:15:52"
+    },
+    {
+      "temp": 25.8,
+      "hum": 64.0,
+      "soil_raw": 1919,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:16:02"
+    },
+    {
+      "temp": 25.8,
+      "hum": 63.2,
+      "soil_raw": 1957,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:16:14"
+    },
+    {
+      "temp": 25.6,
+      "hum": 62.9,
+      "soil_raw": 1965,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:16:24"
+    },
+    {
+      "temp": 25.4,
+      "hum": 62.8,
+      "soil_raw": 1901,
+      "soil_pct": 71,
+      "created_at": "2026-12-23 21:16:36"
+    },
+    {
+      "temp": 25.3,
+      "hum": 62.9,
+      "soil_raw": 1966,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:16:48"
+    },
+    {
+      "temp": 25.2,
+      "hum": 63.0,
+      "soil_raw": 1970,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:16:58"
+    },
+    {
+      "temp": 25.1,
+      "hum": 63.3,
+      "soil_raw": 1880,
+      "soil_pct": 72,
+      "created_at": "2026-12-23 21:17:10"
+    },
+    {
+      "temp": 25.0,
+      "hum": 63.6,
+      "soil_raw": 1973,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 21:17:20"
+    },
+    {
+      "temp": 24.9,
+      "hum": 64.3,
+      "soil_raw": 1976,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 21:17:32"
+    },
+    {
+      "temp": 24.8,
+      "hum": 64.6,
+      "soil_raw": 1920,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:17:44"
+    },
+    {
+      "temp": 24.7,
+      "hum": 64.7,
+      "soil_raw": 1973,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 21:17:56"
+    },
+    {
+      "temp": 24.7,
+      "hum": 64.8,
+      "soil_raw": 1973,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 21:18:08"
+    },
+    {
+      "temp": 24.5,
+      "hum": 65.1,
+      "soil_raw": 1976,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 21:18:20"
+    },
+    {
+      "temp": 24.4,
+      "hum": 65.4,
+      "soil_raw": 1976,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 21:18:32"
+    },
+    {
+      "temp": 24.3,
+      "hum": 65.6,
+      "soil_raw": 1977,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 21:18:42"
+    },
+    {
+      "temp": 24.3,
+      "hum": 65.8,
+      "soil_raw": 1961,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:18:52"
+    },
+    {
+      "temp": 24.2,
+      "hum": 65.8,
+      "soil_raw": 1973,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 21:19:04"
+    },
+    {
+      "temp": 24.0,
+      "hum": 65.9,
+      "soil_raw": 1951,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 21:19:14"
+    },
+    {
+      "temp": 24.0,
+      "hum": 66.3,
+      "soil_raw": 1979,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 21:19:26"
+    },
+    {
+      "temp": 23.9,
+      "hum": 66.5,
+      "soil_raw": 1979,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 21:19:38"
+    },
+    {
+      "temp": 23.9,
+      "hum": 66.6,
+      "soil_raw": 1973,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 21:19:50"
+    },
+    {
+      "temp": 23.8,
+      "hum": 67.0,
+      "soil_raw": 1987,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 21:20:02"
+    },
+    {
+      "temp": 23.8,
+      "hum": 67.4,
+      "soil_raw": 1981,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 21:20:14"
+    },
+    {
+      "temp": 23.8,
+      "hum": 67.7,
+      "soil_raw": 1911,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:20:26"
+    },
+    {
+      "temp": 23.7,
+      "hum": 68.0,
+      "soil_raw": 1880,
+      "soil_pct": 72,
+      "created_at": "2026-12-23 21:20:36"
+    },
+    {
+      "temp": 23.7,
+      "hum": 68.2,
+      "soil_raw": 1937,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 21:20:48"
+    },
+    {
+      "temp": 23.7,
+      "hum": 68.4,
+      "soil_raw": 1947,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 21:20:58"
+    },
+    {
+      "temp": 23.7,
+      "hum": 68.5,
+      "soil_raw": 1952,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:21:10"
+    },
+    {
+      "temp": 23.6,
+      "hum": 68.5,
+      "soil_raw": 1925,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:21:22"
+    },
+    {
+      "temp": 23.6,
+      "hum": 68.7,
+      "soil_raw": 1959,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:21:32"
+    },
+    {
+      "temp": 23.6,
+      "hum": 68.8,
+      "soil_raw": 1954,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:21:44"
+    },
+    {
+      "temp": 23.6,
+      "hum": 68.9,
+      "soil_raw": 1914,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:21:56"
+    },
+    {
+      "temp": 23.6,
+      "hum": 69.1,
+      "soil_raw": 1960,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:22:08"
+    },
+    {
+      "temp": 23.6,
+      "hum": 69.2,
+      "soil_raw": 1960,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:22:18"
+    },
+    {
+      "temp": 23.6,
+      "hum": 69.3,
+      "soil_raw": 1955,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:22:28"
+    },
+    {
+      "temp": 23.6,
+      "hum": 69.3,
+      "soil_raw": 1962,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:22:40"
+    },
+    {
+      "temp": 23.6,
+      "hum": 69.5,
+      "soil_raw": 1961,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:22:52"
+    },
+    {
+      "temp": 23.6,
+      "hum": 69.5,
+      "soil_raw": 1962,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:23:02"
+    },
+    {
+      "temp": 23.5,
+      "hum": 69.6,
+      "soil_raw": 1964,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:23:14"
+    },
+    {
+      "temp": 23.3,
+      "hum": 69.5,
+      "soil_raw": 1964,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:23:24"
+    },
+    {
+      "temp": 23.2,
+      "hum": 69.5,
+      "soil_raw": 1959,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:23:36"
+    },
+    {
+      "temp": 23.0,
+      "hum": 69.6,
+      "soil_raw": 1964,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:23:48"
+    },
+    {
+      "temp": 23.0,
+      "hum": 69.9,
+      "soil_raw": 1963,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:24:00"
+    },
+    {
+      "temp": 23.0,
+      "hum": 70.0,
+      "soil_raw": 1918,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:24:12"
+    },
+    {
+      "temp": 23.0,
+      "hum": 70.2,
+      "soil_raw": 1966,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:24:24"
+    },
+    {
+      "temp": 23.0,
+      "hum": 70.4,
+      "soil_raw": 1965,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:24:36"
+    },
+    {
+      "temp": 23.0,
+      "hum": 70.6,
+      "soil_raw": 1938,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 21:24:46"
+    },
+    {
+      "temp": 23.0,
+      "hum": 70.8,
+      "soil_raw": 1953,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:24:58"
+    },
+    {
+      "temp": 23.0,
+      "hum": 71.3,
+      "soil_raw": 1926,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:25:08"
+    },
+    {
+      "temp": 23.0,
+      "hum": 71.5,
+      "soil_raw": 1961,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:25:20"
+    },
+    {
+      "temp": 23.0,
+      "hum": 71.6,
+      "soil_raw": 1954,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:25:32"
+    },
+    {
+      "temp": 23.0,
+      "hum": 71.6,
+      "soil_raw": 1836,
+      "soil_pct": 74,
+      "created_at": "2026-12-23 21:25:42"
+    },
+    {
+      "temp": 23.0,
+      "hum": 72.1,
+      "soil_raw": 1848,
+      "soil_pct": 73,
+      "created_at": "2026-12-23 21:26:01"
+    },
+    {
+      "temp": 23.0,
+      "hum": 72.2,
+      "soil_raw": 1954,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:26:13"
+    },
+    {
+      "temp": 23.0,
+      "hum": 72.2,
+      "soil_raw": 1953,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:26:23"
+    },
+    {
+      "temp": 23.0,
+      "hum": 72.1,
+      "soil_raw": 1953,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:26:36"
+    },
+    {
+      "temp": 22.9,
+      "hum": 71.9,
+      "soil_raw": 1950,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 21:26:47"
+    },
+    {
+      "temp": 22.9,
+      "hum": 71.8,
+      "soil_raw": 1950,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 21:26:57"
+    },
+    {
+      "temp": 22.9,
+      "hum": 71.8,
+      "soil_raw": 1952,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:27:07"
+    },
+    {
+      "temp": 22.8,
+      "hum": 71.8,
+      "soil_raw": 1930,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:27:19"
+    },
+    {
+      "temp": 22.7,
+      "hum": 71.8,
+      "soil_raw": 1957,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:27:31"
+    },
+    {
+      "temp": 22.6,
+      "hum": 71.8,
+      "soil_raw": 1955,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:27:43"
+    },
+    {
+      "temp": 22.6,
+      "hum": 72.0,
+      "soil_raw": 1939,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 21:27:53"
+    },
+    {
+      "temp": 22.6,
+      "hum": 72.1,
+      "soil_raw": 1947,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 21:28:03"
+    },
+    {
+      "temp": 22.6,
+      "hum": 72.2,
+      "soil_raw": 1960,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:28:13"
+    },
+    {
+      "temp": 22.6,
+      "hum": 72.5,
+      "soil_raw": 1955,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:28:25"
+    },
+    {
+      "temp": 22.6,
+      "hum": 72.7,
+      "soil_raw": 1956,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:28:35"
+    },
+    {
+      "temp": 22.6,
+      "hum": 73.0,
+      "soil_raw": 1952,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:28:47"
+    },
+    {
+      "temp": 22.6,
+      "hum": 73.2,
+      "soil_raw": 1943,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 21:28:57"
+    },
+    {
+      "temp": 22.6,
+      "hum": 73.4,
+      "soil_raw": 1956,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:29:07"
+    },
+    {
+      "temp": 22.6,
+      "hum": 73.5,
+      "soil_raw": 1927,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:29:19"
+    },
+    {
+      "temp": 22.6,
+      "hum": 73.4,
+      "soil_raw": 1956,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:29:29"
+    },
+    {
+      "temp": 22.6,
+      "hum": 73.3,
+      "soil_raw": 1958,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:29:41"
+    },
+    {
+      "temp": 22.5,
+      "hum": 73.3,
+      "soil_raw": 1902,
+      "soil_pct": 71,
+      "created_at": "2026-12-23 21:29:53"
+    },
+    {
+      "temp": 22.5,
+      "hum": 73.4,
+      "soil_raw": 1958,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:30:05"
+    },
+    {
+      "temp": 22.5,
+      "hum": 73.6,
+      "soil_raw": 1959,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:30:15"
+    },
+    {
+      "temp": 22.4,
+      "hum": 73.6,
+      "soil_raw": 1907,
+      "soil_pct": 71,
+      "created_at": "2026-12-23 21:30:27"
+    },
+    {
+      "temp": 22.4,
+      "hum": 73.6,
+      "soil_raw": 1960,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:30:37"
+    },
+    {
+      "temp": 22.4,
+      "hum": 73.7,
+      "soil_raw": 1961,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:30:49"
+    },
+    {
+      "temp": 22.4,
+      "hum": 73.8,
+      "soil_raw": 1960,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:30:59"
+    },
+    {
+      "temp": 22.4,
+      "hum": 74.0,
+      "soil_raw": 1959,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:31:09"
+    },
+    {
+      "temp": 22.3,
+      "hum": 74.0,
+      "soil_raw": 1958,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:31:21"
+    },
+    {
+      "temp": 22.3,
+      "hum": 74.0,
+      "soil_raw": 1958,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:31:33"
+    },
+    {
+      "temp": 22.3,
+      "hum": 74.0,
+      "soil_raw": 1959,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:31:43"
+    },
+    {
+      "temp": 22.3,
+      "hum": 74.0,
+      "soil_raw": 1959,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:31:55"
+    },
+    {
+      "temp": 22.3,
+      "hum": 74.0,
+      "soil_raw": 1962,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:32:07"
+    },
+    {
+      "temp": 22.3,
+      "hum": 74.1,
+      "soil_raw": 1960,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:32:17"
+    },
+    {
+      "temp": 22.2,
+      "hum": 74.1,
+      "soil_raw": 1957,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:32:27"
+    },
+    {
+      "temp": 22.2,
+      "hum": 74.0,
+      "soil_raw": 1901,
+      "soil_pct": 71,
+      "created_at": "2026-12-23 21:32:39"
+    },
+    {
+      "temp": 22.2,
+      "hum": 74.1,
+      "soil_raw": 1957,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:32:49"
+    },
+    {
+      "temp": 22.2,
+      "hum": 74.4,
+      "soil_raw": 1957,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:32:59"
+    },
+    {
+      "temp": 22.3,
+      "hum": 74.6,
+      "soil_raw": 1911,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:33:09"
+    },
+    {
+      "temp": 22.3,
+      "hum": 74.9,
+      "soil_raw": 1961,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:33:21"
+    },
+    {
+      "temp": 22.3,
+      "hum": 75.0,
+      "soil_raw": 1957,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:33:31"
+    },
+    {
+      "temp": 22.3,
+      "hum": 75.1,
+      "soil_raw": 1909,
+      "soil_pct": 71,
+      "created_at": "2026-12-23 21:33:43"
+    },
+    {
+      "temp": 22.3,
+      "hum": 75.1,
+      "soil_raw": 1957,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:33:53"
+    },
+    {
+      "temp": 22.3,
+      "hum": 75.1,
+      "soil_raw": 1955,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:34:05"
+    },
+    {
+      "temp": 22.3,
+      "hum": 75.1,
+      "soil_raw": 1962,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:34:15"
+    },
+    {
+      "temp": 22.3,
+      "hum": 75.3,
+      "soil_raw": 1957,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:34:25"
+    },
+    {
+      "temp": 22.3,
+      "hum": 75.6,
+      "soil_raw": 1962,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:34:37"
+    },
+    {
+      "temp": 22.3,
+      "hum": 75.7,
+      "soil_raw": 1907,
+      "soil_pct": 71,
+      "created_at": "2026-12-23 21:34:47"
+    },
+    {
+      "temp": 22.3,
+      "hum": 75.7,
+      "soil_raw": 1956,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:34:57"
+    },
+    {
+      "temp": 22.3,
+      "hum": 75.7,
+      "soil_raw": 1957,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:35:09"
+    },
+    {
+      "temp": 22.4,
+      "hum": 75.6,
+      "soil_raw": 1909,
+      "soil_pct": 71,
+      "created_at": "2026-12-23 21:35:21"
+    },
+    {
+      "temp": 22.3,
+      "hum": 75.7,
+      "soil_raw": 1958,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:35:31"
+    },
+    {
+      "temp": 22.3,
+      "hum": 75.7,
+      "soil_raw": 1956,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:35:41"
+    },
+    {
+      "temp": 22.3,
+      "hum": 75.9,
+      "soil_raw": 1957,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:35:53"
+    },
+    {
+      "temp": 22.3,
+      "hum": 76.0,
+      "soil_raw": 1965,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:36:03"
+    },
+    {
+      "temp": 22.3,
+      "hum": 76.2,
+      "soil_raw": 1963,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:36:13"
+    },
+    {
+      "temp": 22.3,
+      "hum": 76.4,
+      "soil_raw": 1915,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:36:25"
+    },
+    {
+      "temp": 22.3,
+      "hum": 76.5,
+      "soil_raw": 1962,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:36:35"
+    },
+    {
+      "temp": 22.3,
+      "hum": 76.6,
+      "soil_raw": 1959,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:36:47"
+    },
+    {
+      "temp": 22.2,
+      "hum": 76.7,
+      "soil_raw": 1963,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:36:57"
+    },
+    {
+      "temp": 22.2,
+      "hum": 76.6,
+      "soil_raw": 1958,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:37:07"
+    },
+    {
+      "temp": 22.2,
+      "hum": 76.5,
+      "soil_raw": 1956,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:37:19"
+    },
+    {
+      "temp": 22.2,
+      "hum": 76.5,
+      "soil_raw": 1961,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:37:31"
+    },
+    {
+      "temp": 22.2,
+      "hum": 76.4,
+      "soil_raw": 1934,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 21:37:41"
+    },
+    {
+      "temp": 22.2,
+      "hum": 76.4,
+      "soil_raw": 1964,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:37:51"
+    },
+    {
+      "temp": 22.2,
+      "hum": 76.6,
+      "soil_raw": 1917,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:38:03"
+    },
+    {
+      "temp": 22.2,
+      "hum": 76.7,
+      "soil_raw": 1959,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:38:13"
+    },
+    {
+      "temp": 22.2,
+      "hum": 76.7,
+      "soil_raw": 1953,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:38:25"
+    },
+    {
+      "temp": 22.2,
+      "hum": 76.6,
+      "soil_raw": 1915,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:38:37"
+    },
+    {
+      "temp": 22.2,
+      "hum": 76.5,
+      "soil_raw": 1962,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:38:47"
+    },
+    {
+      "temp": 22.2,
+      "hum": 76.5,
+      "soil_raw": 1962,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:38:57"
+    },
+    {
+      "temp": 22.2,
+      "hum": 76.6,
+      "soil_raw": 1909,
+      "soil_pct": 71,
+      "created_at": "2026-12-23 21:39:07"
+    },
+    {
+      "temp": 22.2,
+      "hum": 76.8,
+      "soil_raw": 1962,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:39:19"
+    },
+    {
+      "temp": 22.2,
+      "hum": 76.9,
+      "soil_raw": 1963,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:39:29"
+    },
+    {
+      "temp": 22.2,
+      "hum": 76.8,
+      "soil_raw": 1858,
+      "soil_pct": 73,
+      "created_at": "2026-12-23 21:39:41"
+    },
+    {
+      "temp": 22.2,
+      "hum": 76.9,
+      "soil_raw": 1957,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:39:51"
+    },
+    {
+      "temp": 22.2,
+      "hum": 77.0,
+      "soil_raw": 1931,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 21:40:03"
+    },
+    {
+      "temp": 22.2,
+      "hum": 77.0,
+      "soil_raw": 1956,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:40:13"
+    },
+    {
+      "temp": 22.2,
+      "hum": 77.1,
+      "soil_raw": 1961,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:40:25"
+    },
+    {
+      "temp": 22.2,
+      "hum": 77.1,
+      "soil_raw": 1956,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:40:35"
+    },
+    {
+      "temp": 22.2,
+      "hum": 77.1,
+      "soil_raw": 1956,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:40:47"
+    },
+    {
+      "temp": 22.1,
+      "hum": 76.9,
+      "soil_raw": 1958,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:40:57"
+    },
+    {
+      "temp": 22.1,
+      "hum": 76.8,
+      "soil_raw": 1947,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 21:41:07"
+    },
+    {
+      "temp": 22.1,
+      "hum": 76.8,
+      "soil_raw": 1949,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 21:41:19"
+    },
+    {
+      "temp": 22.1,
+      "hum": 76.8,
+      "soil_raw": 1965,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:41:31"
+    },
+    {
+      "temp": 22.1,
+      "hum": 76.7,
+      "soil_raw": 1960,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:41:43"
+    },
+    {
+      "temp": 22.1,
+      "hum": 76.7,
+      "soil_raw": 1961,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:41:53"
+    },
+    {
+      "temp": 22.1,
+      "hum": 76.7,
+      "soil_raw": 1960,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:42:05"
+    },
+    {
+      "temp": 22.1,
+      "hum": 76.8,
+      "soil_raw": 1910,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:42:15"
+    },
+    {
+      "temp": 22.1,
+      "hum": 76.9,
+      "soil_raw": 1964,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:42:27"
+    },
+    {
+      "temp": 22.1,
+      "hum": 76.9,
+      "soil_raw": 1952,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:42:37"
+    },
+    {
+      "temp": 22.1,
+      "hum": 77.1,
+      "soil_raw": 1963,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:42:47"
+    },
+    {
+      "temp": 22.1,
+      "hum": 77.4,
+      "soil_raw": 1964,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:42:59"
+    },
+    {
+      "temp": 22.1,
+      "hum": 77.7,
+      "soil_raw": 1960,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:43:11"
+    },
+    {
+      "temp": 22.1,
+      "hum": 77.8,
+      "soil_raw": 1944,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 21:43:21"
+    },
+    {
+      "temp": 22.1,
+      "hum": 77.8,
+      "soil_raw": 1961,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:43:33"
+    },
+    {
+      "temp": 22.1,
+      "hum": 77.7,
+      "soil_raw": 1962,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:43:45"
+    },
+    {
+      "temp": 22.1,
+      "hum": 77.6,
+      "soil_raw": 1890,
+      "soil_pct": 71,
+      "created_at": "2026-12-23 21:43:57"
+    },
+    {
+      "temp": 22.1,
+      "hum": 77.6,
+      "soil_raw": 1961,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:44:07"
+    },
+    {
+      "temp": 22.1,
+      "hum": 77.4,
+      "soil_raw": 1966,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:44:17"
+    },
+    {
+      "temp": 22.1,
+      "hum": 77.4,
+      "soil_raw": 1910,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:44:27"
+    },
+    {
+      "temp": 22.1,
+      "hum": 77.3,
+      "soil_raw": 1961,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:44:39"
+    },
+    {
+      "temp": 22.1,
+      "hum": 77.3,
+      "soil_raw": 1958,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:44:51"
+    },
+    {
+      "temp": 22.1,
+      "hum": 77.4,
+      "soil_raw": 1961,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:45:03"
+    },
+    {
+      "temp": 22.1,
+      "hum": 77.7,
+      "soil_raw": 1965,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:45:15"
+    },
+    {
+      "temp": 22.1,
+      "hum": 77.9,
+      "soil_raw": 1963,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:45:25"
+    },
+    {
+      "temp": 22.2,
+      "hum": 78.1,
+      "soil_raw": 1956,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:45:37"
+    },
+    {
+      "temp": 22.2,
+      "hum": 78.3,
+      "soil_raw": 1960,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:45:49"
+    },
+    {
+      "temp": 22.2,
+      "hum": 78.5,
+      "soil_raw": 1964,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:45:59"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.5,
+      "soil_raw": 1936,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 21:46:09"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.4,
+      "soil_raw": 1958,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:46:19"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.3,
+      "soil_raw": 1937,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 21:46:31"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.2,
+      "soil_raw": 1962,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:46:43"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.2,
+      "soil_raw": 1960,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:46:53"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.2,
+      "soil_raw": 1914,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:47:05"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.2,
+      "soil_raw": 1963,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:47:17"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.2,
+      "soil_raw": 1959,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:47:27"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.2,
+      "soil_raw": 1956,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:47:37"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.3,
+      "soil_raw": 1963,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:47:49"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.5,
+      "soil_raw": 1965,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:48:01"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.6,
+      "soil_raw": 1920,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:48:13"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.5,
+      "soil_raw": 1964,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:48:23"
+    },
+    {
+      "temp": 22.2,
+      "hum": 78.5,
+      "soil_raw": 1959,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:48:35"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.4,
+      "soil_raw": 1961,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:48:45"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.3,
+      "soil_raw": 1963,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:48:57"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.2,
+      "soil_raw": 1959,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:49:09"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.2,
+      "soil_raw": 1962,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:49:19"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.2,
+      "soil_raw": 1958,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:49:29"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.2,
+      "soil_raw": 1962,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:49:41"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.2,
+      "soil_raw": 1961,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:49:53"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.3,
+      "soil_raw": 1960,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:50:03"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.3,
+      "soil_raw": 1961,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:50:13"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.3,
+      "soil_raw": 1917,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:50:25"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.3,
+      "soil_raw": 1965,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:50:35"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.2,
+      "soil_raw": 1960,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:50:47"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.2,
+      "soil_raw": 1958,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:50:57"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.3,
+      "soil_raw": 1960,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:51:09"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.5,
+      "soil_raw": 1932,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 21:51:21"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.6,
+      "soil_raw": 1967,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:51:31"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.6,
+      "soil_raw": 1962,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:51:43"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.6,
+      "soil_raw": 1962,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:51:53"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.5,
+      "soil_raw": 1961,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:52:05"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.5,
+      "soil_raw": 1966,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:52:15"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.4,
+      "soil_raw": 1965,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:52:27"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.4,
+      "soil_raw": 1960,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:52:39"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.4,
+      "soil_raw": 1964,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:52:51"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.4,
+      "soil_raw": 1960,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:53:01"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.4,
+      "soil_raw": 1965,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:53:13"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.4,
+      "soil_raw": 1965,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:53:23"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.5,
+      "soil_raw": 1909,
+      "soil_pct": 71,
+      "created_at": "2026-12-23 21:53:33"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.5,
+      "soil_raw": 1958,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:53:43"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.6,
+      "soil_raw": 1968,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:53:55"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.7,
+      "soil_raw": 1964,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:54:05"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.7,
+      "soil_raw": 1963,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:54:17"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.8,
+      "soil_raw": 1964,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:54:29"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.8,
+      "soil_raw": 1963,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:54:39"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.7,
+      "soil_raw": 1963,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:54:49"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.7,
+      "soil_raw": 1966,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:55:01"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.7,
+      "soil_raw": 1898,
+      "soil_pct": 71,
+      "created_at": "2026-12-23 21:55:11"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.6,
+      "soil_raw": 1963,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:55:23"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.6,
+      "soil_raw": 1966,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:55:35"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.6,
+      "soil_raw": 1918,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:55:45"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.4,
+      "soil_raw": 1961,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:55:57"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.3,
+      "soil_raw": 1960,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:56:07"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.3,
+      "soil_raw": 1909,
+      "soil_pct": 71,
+      "created_at": "2026-12-23 21:56:19"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.3,
+      "soil_raw": 1961,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:56:29"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.2,
+      "soil_raw": 1964,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:56:41"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.2,
+      "soil_raw": 1929,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 21:56:53"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.1,
+      "soil_raw": 1959,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:57:05"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.1,
+      "soil_raw": 1951,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 21:57:15"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.1,
+      "soil_raw": 1968,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:57:25"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.0,
+      "soil_raw": 1959,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:57:35"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.1,
+      "soil_raw": 1968,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:57:47"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.2,
+      "soil_raw": 1964,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:57:59"
+    },
+    {
+      "temp": 22.0,
+      "hum": 78.1,
+      "soil_raw": 1962,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:58:09"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.0,
+      "soil_raw": 1850,
+      "soil_pct": 73,
+      "created_at": "2026-12-23 21:58:21"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.0,
+      "soil_raw": 1941,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 21:58:31"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.0,
+      "soil_raw": 1962,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:58:43"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.1,
+      "soil_raw": 1933,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 21:58:53"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.2,
+      "soil_raw": 1961,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:59:03"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.3,
+      "soil_raw": 1957,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:59:15"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.3,
+      "soil_raw": 1963,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:59:25"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.1,
+      "soil_raw": 1962,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:59:37"
+    },
+    {
+      "temp": 22.1,
+      "hum": 78.1,
+      "soil_raw": 1960,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 21:59:49"
+    },
+    {
+      "temp": 22.2,
+      "hum": 78.1,
+      "soil_raw": 1899,
+      "soil_pct": 71,
+      "created_at": "2026-12-23 22:00:01"
+    },
+    {
+      "temp": 22.2,
+      "hum": 78.2,
+      "soil_raw": 1973,
+      "soil_pct": 67,
+      "created_at": "2026-12-23 22:00:11"
+    },
+    {
+      "temp": 22.2,
+      "hum": 78.3,
+      "soil_raw": 1958,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:00:23"
+    },
+    {
+      "temp": 22.2,
+      "hum": 78.3,
+      "soil_raw": 1916,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 22:00:35"
+    },
+    {
+      "temp": 22.2,
+      "hum": 78.3,
+      "soil_raw": 1967,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:00:45"
+    },
+    {
+      "temp": 22.2,
+      "hum": 78.3,
+      "soil_raw": 1954,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:00:57"
+    },
+    {
+      "temp": 22.2,
+      "hum": 78.3,
+      "soil_raw": 1961,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:01:07"
+    },
+    {
+      "temp": 22.2,
+      "hum": 78.2,
+      "soil_raw": 1854,
+      "soil_pct": 73,
+      "created_at": "2026-12-23 22:01:17"
+    },
+    {
+      "temp": 22.2,
+      "hum": 78.1,
+      "soil_raw": 1964,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:01:29"
+    },
+    {
+      "temp": 22.2,
+      "hum": 78.1,
+      "soil_raw": 1961,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:01:41"
+    },
+    {
+      "temp": 22.2,
+      "hum": 78.0,
+      "soil_raw": 1960,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:01:51"
+    },
+    {
+      "temp": 22.2,
+      "hum": 77.8,
+      "soil_raw": 1963,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:02:03"
+    },
+    {
+      "temp": 22.2,
+      "hum": 77.6,
+      "soil_raw": 1961,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:02:15"
+    },
+    {
+      "temp": 22.2,
+      "hum": 77.5,
+      "soil_raw": 1963,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:02:25"
+    },
+    {
+      "temp": 22.2,
+      "hum": 77.4,
+      "soil_raw": 1958,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:02:35"
+    },
+    {
+      "temp": 22.2,
+      "hum": 77.3,
+      "soil_raw": 1923,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 22:02:47"
+    },
+    {
+      "temp": 22.2,
+      "hum": 77.2,
+      "soil_raw": 1960,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:02:57"
+    },
+    {
+      "temp": 22.2,
+      "hum": 76.9,
+      "soil_raw": 1963,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:03:09"
+    },
+    {
+      "temp": 22.2,
+      "hum": 76.7,
+      "soil_raw": 1932,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 22:03:21"
+    },
+    {
+      "temp": 22.2,
+      "hum": 76.5,
+      "soil_raw": 1957,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:03:31"
+    },
+    {
+      "temp": 22.2,
+      "hum": 76.3,
+      "soil_raw": 1934,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 22:03:43"
+    },
+    {
+      "temp": 22.2,
+      "hum": 76.2,
+      "soil_raw": 1960,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:03:55"
+    },
+    {
+      "temp": 22.2,
+      "hum": 76.1,
+      "soil_raw": 1965,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:04:05"
+    },
+    {
+      "temp": 22.2,
+      "hum": 76.0,
+      "soil_raw": 1924,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 22:04:17"
+    },
+    {
+      "temp": 22.2,
+      "hum": 75.8,
+      "soil_raw": 1963,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:04:27"
+    },
+    {
+      "temp": 22.2,
+      "hum": 75.6,
+      "soil_raw": 1962,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:04:37"
+    },
+    {
+      "temp": 22.2,
+      "hum": 75.4,
+      "soil_raw": 1965,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:04:49"
+    },
+    {
+      "temp": 22.2,
+      "hum": 75.1,
+      "soil_raw": 1965,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:05:01"
+    },
+    {
+      "temp": 22.2,
+      "hum": 74.8,
+      "soil_raw": 1959,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:05:13"
+    },
+    {
+      "temp": 22.2,
+      "hum": 74.8,
+      "soil_raw": 1963,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:05:23"
+    },
+    {
+      "temp": 22.2,
+      "hum": 74.8,
+      "soil_raw": 1961,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:05:35"
+    },
+    {
+      "temp": 22.2,
+      "hum": 75.0,
+      "soil_raw": 1962,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:05:45"
+    },
+    {
+      "temp": 22.2,
+      "hum": 74.9,
+      "soil_raw": 1961,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:05:57"
+    },
+    {
+      "temp": 22.2,
+      "hum": 74.8,
+      "soil_raw": 1966,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:06:09"
+    },
+    {
+      "temp": 22.2,
+      "hum": 74.6,
+      "soil_raw": 1959,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:06:21"
+    },
+    {
+      "temp": 22.3,
+      "hum": 74.5,
+      "soil_raw": 1926,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 22:06:33"
+    },
+    {
+      "temp": 22.2,
+      "hum": 74.5,
+      "soil_raw": 1966,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:06:43"
+    },
+    {
+      "temp": 22.2,
+      "hum": 74.5,
+      "soil_raw": 1955,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:06:55"
+    },
+    {
+      "temp": 22.2,
+      "hum": 74.6,
+      "soil_raw": 1955,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:07:05"
+    },
+    {
+      "temp": 22.2,
+      "hum": 74.4,
+      "soil_raw": 1959,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:07:17"
+    },
+    {
+      "temp": 22.2,
+      "hum": 74.5,
+      "soil_raw": 1935,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 22:07:29"
+    },
+    {
+      "temp": 22.2,
+      "hum": 74.3,
+      "soil_raw": 1849,
+      "soil_pct": 73,
+      "created_at": "2026-12-23 22:07:41"
+    },
+    {
+      "temp": 22.2,
+      "hum": 74.2,
+      "soil_raw": 1963,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:07:53"
+    },
+    {
+      "temp": 22.2,
+      "hum": 74.0,
+      "soil_raw": 1924,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 22:08:03"
+    },
+    {
+      "temp": 22.2,
+      "hum": 73.8,
+      "soil_raw": 1960,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:08:15"
+    },
+    {
+      "temp": 22.2,
+      "hum": 73.6,
+      "soil_raw": 1966,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:08:25"
+    },
+    {
+      "temp": 22.2,
+      "hum": 73.5,
+      "soil_raw": 1909,
+      "soil_pct": 71,
+      "created_at": "2026-12-23 22:08:37"
+    },
+    {
+      "temp": 22.2,
+      "hum": 73.6,
+      "soil_raw": 1962,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:08:47"
+    },
+    {
+      "temp": 22.2,
+      "hum": 73.6,
+      "soil_raw": 1965,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:08:59"
+    },
+    {
+      "temp": 22.2,
+      "hum": 73.6,
+      "soil_raw": 1965,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:09:09"
+    },
+    {
+      "temp": 22.2,
+      "hum": 73.5,
+      "soil_raw": 1962,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:09:21"
+    },
+    {
+      "temp": 22.2,
+      "hum": 73.4,
+      "soil_raw": 1965,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:09:33"
+    },
+    {
+      "temp": 22.2,
+      "hum": 73.3,
+      "soil_raw": 1874,
+      "soil_pct": 72,
+      "created_at": "2026-12-23 22:09:45"
+    },
+    {
+      "temp": 22.2,
+      "hum": 73.2,
+      "soil_raw": 1967,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:09:55"
+    },
+    {
+      "temp": 22.2,
+      "hum": 72.9,
+      "soil_raw": 1967,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:10:07"
+    },
+    {
+      "temp": 22.2,
+      "hum": 72.8,
+      "soil_raw": 1916,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 22:10:19"
+    },
+    {
+      "temp": 22.2,
+      "hum": 72.8,
+      "soil_raw": 1964,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:10:29"
+    },
+    {
+      "temp": 22.2,
+      "hum": 72.8,
+      "soil_raw": 1965,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:10:41"
+    },
+    {
+      "temp": 22.2,
+      "hum": 72.7,
+      "soil_raw": 1957,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:10:51"
+    },
+    {
+      "temp": 22.2,
+      "hum": 72.5,
+      "soil_raw": 1965,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:11:03"
+    },
+    {
+      "temp": 22.2,
+      "hum": 72.4,
+      "soil_raw": 1951,
+      "soil_pct": 69,
+      "created_at": "2026-12-23 22:11:15"
+    },
+    {
+      "temp": 22.2,
+      "hum": 72.4,
+      "soil_raw": 1967,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:11:25"
+    },
+    {
+      "temp": 22.2,
+      "hum": 72.3,
+      "soil_raw": 1965,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:11:37"
+    },
+    {
+      "temp": 22.2,
+      "hum": 72.3,
+      "soil_raw": 1964,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:11:47"
+    },
+    {
+      "temp": 22.2,
+      "hum": 72.1,
+      "soil_raw": 1964,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:11:59"
+    },
+    {
+      "temp": 22.2,
+      "hum": 72.1,
+      "soil_raw": 1966,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:12:11"
+    },
+    {
+      "temp": 22.2,
+      "hum": 72.1,
+      "soil_raw": 1961,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:12:21"
+    },
+    {
+      "temp": 22.2,
+      "hum": 72.0,
+      "soil_raw": 1964,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:12:33"
+    },
+    {
+      "temp": 22.2,
+      "hum": 71.8,
+      "soil_raw": 1968,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:12:45"
+    },
+    {
+      "temp": 22.2,
+      "hum": 71.6,
+      "soil_raw": 1958,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:12:55"
+    },
+    {
+      "temp": 22.2,
+      "hum": 71.6,
+      "soil_raw": 1861,
+      "soil_pct": 73,
+      "created_at": "2026-12-23 22:13:05"
+    },
+    {
+      "temp": 22.2,
+      "hum": 71.6,
+      "soil_raw": 1969,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:13:17"
+    },
+    {
+      "temp": 22.2,
+      "hum": 71.8,
+      "soil_raw": 1912,
+      "soil_pct": 70,
+      "created_at": "2026-12-23 22:13:27"
+    },
+    {
+      "temp": 22.2,
+      "hum": 71.8,
+      "soil_raw": 1897,
+      "soil_pct": 71,
+      "created_at": "2026-12-23 22:13:39"
+    },
+    {
+      "temp": 22.2,
+      "hum": 71.8,
+      "soil_raw": 1954,
+      "soil_pct": 68,
+      "created_at": "2026-12-23 22:13:51"
+    }
+  ]
+}

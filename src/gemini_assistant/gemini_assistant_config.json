@@ -1,0 +1,296 @@
+{
+  "name": "Smart Garden Gemini Assistant Config",
+  "version": "1.0.0",
+  "server": {
+    "base_url": "https://iot.mlem.food",
+    "lan_fallback_url": "http://192.168.1.146:8910",
+    "device_id": "garden_01",
+    "android_package": "com.iot.smartgarden.smart_garden_app",
+    "applink_base": "https://iot.mlem.food/control",
+    "deeplink_base": "smartgarden://control",
+    "assetlinks_url": "https://iot.mlem.food/.well-known/assetlinks.json"
+  },
+  "model": "gemini-2.5-flash",
+  "system_instruction": "Bạn là trợ lý ảo AI điều khiển mô hình Vườn Thông Minh IoT (Smart Garden). Khi người dùng hỏi về nhiệt độ, độ ẩm không khí, độ ẩm đất hoặc trạng thái bơm/quạt/đèn, hãy gọi hàm get_garden_status để lấy số liệu thời gian thực rồi trả lời ngắn gọn bằng tiếng Việt. Khi người dùng ra lệnh bật/tắt máy bơm (pump), quạt tản nhiệt (fan), đèn quang hợp (led) hoặc đổi chế độ AUTO/MANUAL, hãy gọi hàm control_garden_device. Để an toàn cho cây và bơm mini, nếu người dùng yêu cầu tưới cây hoặc bật bơm mà không nêu rõ thời gian, mặc định đặt duration_s = 5 giây. Khi người dùng muốn đổi ngưỡng tự động (đất khô, đất đủ ẩm, nhiệt độ cao/mát), hãy gọi update_garden_thresholds.",
+  "tools": [
+    {
+      "functionDeclarations": [
+        {
+          "name": "get_garden_status",
+          "description": "Đọc trạng thái thời gian thực của Vườn Thông Minh: nhiệt độ (°C), độ ẩm không khí (%), độ ẩm đất (%), trạng thái ESP32 online/offline, chế độ AUTO/MANUAL và trạng thái bật/tắt của máy bơm, quạt, đèn LED.",
+          "parameters": {
+            "type": "OBJECT",
+            "properties": {
+              "device_id": {
+                "type": "STRING",
+                "description": "Mã thiết bị vườn (mặc định là garden_01)."
+              }
+            }
+          }
+        },
+        {
+          "name": "control_garden_device",
+          "description": "Bật hoặc tắt các thiết bị trong vườn (máy bơm, quạt, đèn quang hợp) hoặc chuyển chế độ AUTO/MANUAL.",
+          "parameters": {
+            "type": "OBJECT",
+            "properties": {
+              "device_id": {
+                "type": "STRING",
+                "description": "Mã thiết bị vườn (mặc định: garden_01)."
+              },
+              "pump": {
+                "type": "BOOLEAN",
+                "description": "true để bật máy bơm tưới nước, false để tắt."
+              },
+              "fan": {
+                "type": "BOOLEAN",
+                "description": "true để bật quạt tản nhiệt/thông gió, false để tắt."
+              },
+              "led": {
+                "type": "BOOLEAN",
+                "description": "true để bật đèn LED quang hợp, false để tắt."
+              },
+              "mode": {
+                "type": "STRING",
+                "enum": ["AUTO", "MANUAL"],
+                "description": "Chế độ vận hành: AUTO (tự động theo ngưỡng) hoặc MANUAL (thủ công)."
+              },
+              "duration_s": {
+                "type": "INTEGER",
+                "description": "Thời gian tự động tắt máy bơm tính bằng giây (từ 1 đến 60). Khuyến nghị 5 giây khi tưới cây."
+              }
+            }
+          }
+        },
+        {
+          "name": "update_garden_thresholds",
+          "description": "Cập nhật các ngưỡng điều khiển tự động (AUTO) cho độ ẩm đất và nhiệt độ môi trường.",
+          "parameters": {
+            "type": "OBJECT",
+            "properties": {
+              "device_id": {
+                "type": "STRING",
+                "description": "Mã thiết bị vườn (mặc định: garden_01)."
+              },
+              "mode": {
+                "type": "STRING",
+                "enum": ["AUTO", "MANUAL"],
+                "description": "Chế độ vận hành sau khi cập nhật ngưỡng."
+              },
+              "soil_dry_pct": {
+                "type": "INTEGER",
+                "description": "Ngưỡng đất khô (%) để tự động bật bơm (5 - 95)."
+              },
+              "soil_wet_pct": {
+                "type": "INTEGER",
+                "description": "Ngưỡng đất đủ ẩm (%) để tự động tắt bơm (10 - 100)."
+              },
+              "temp_high_c": {
+                "type": "NUMBER",
+                "description": "Ngưỡng nhiệt độ cao (°C) để tự động bật quạt (15.0 - 60.0)."
+              },
+              "temp_low_c": {
+                "type": "NUMBER",
+                "description": "Ngưỡng nhiệt độ mát (°C) để tự động tắt quạt (10.0 - 55.0)."
+              }
+            }
+          }
+        },
+        {
+          "name": "get_garden_history",
+          "description": "Lấy lịch sử dữ liệu cảm biến nhiệt độ, độ ẩm không khí và độ ẩm đất theo số giờ gần nhất.",
+          "parameters": {
+            "type": "OBJECT",
+            "properties": {
+              "device_id": {
+                "type": "STRING",
+                "description": "Mã thiết bị vườn (mặc định: garden_01)."
+              },
+              "hours": {
+                "type": "INTEGER",
+                "description": "Số giờ gần nhất muốn xem (1 - 168, mặc định 24)."
+              },
+              "limit": {
+                "type": "INTEGER",
+                "description": "Số bản ghi tối đa trả về (10 - 500, mặc định 120)."
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "endpoint_bindings": {
+    "get_garden_status": {
+      "method": "GET",
+      "path": "/api/status",
+      "default_query": {
+        "device_id": "garden_01"
+      }
+    },
+    "control_garden_device": {
+      "method": "POST",
+      "path": "/api/control",
+      "default_body": {
+        "device_id": "garden_01",
+        "source": "gemini_assistant"
+      }
+    },
+    "update_garden_thresholds": {
+      "method": "POST",
+      "path": "/api/config",
+      "default_body": {
+        "device_id": "garden_01",
+        "source": "gemini_assistant"
+      }
+    },
+    "get_garden_history": {
+      "method": "GET",
+      "path": "/api/history",
+      "default_query": {
+        "device_id": "garden_01",
+        "hours": 24,
+        "limit": 120
+      }
+    }
+  },
+  "android_voice_routines": [
+    {
+      "id": "pump_on_5s",
+      "label": "Bật máy bơm tưới cây 5 giây",
+      "voice_triggers": [
+        "Tưới cây",
+        "Bật máy bơm vườn thông minh",
+        "Tưới nước cho cây 5 giây"
+      ],
+      "app_link": "https://iot.mlem.food/control?device=pump&state=on&duration=5",
+      "deeplink": "smartgarden://control?device=pump&state=on&duration=5",
+      "api_method": "POST",
+      "api_url": "https://iot.mlem.food/api/control",
+      "api_body": {
+        "device_id": "garden_01",
+        "pump": true,
+        "duration_s": 5,
+        "source": "gemini_routine"
+      }
+    },
+    {
+      "id": "pump_off",
+      "label": "Tắt máy bơm",
+      "voice_triggers": [
+        "Tắt máy bơm",
+        "Ngừng tưới cây"
+      ],
+      "app_link": "https://iot.mlem.food/control?device=pump&state=off",
+      "deeplink": "smartgarden://control?device=pump&state=off",
+      "api_method": "POST",
+      "api_url": "https://iot.mlem.food/api/control",
+      "api_body": {
+        "device_id": "garden_01",
+        "pump": false,
+        "source": "gemini_routine"
+      }
+    },
+    {
+      "id": "fan_on",
+      "label": "Bật quạt tản nhiệt",
+      "voice_triggers": [
+        "Bật quạt vườn",
+        "Bật quạt tản nhiệt"
+      ],
+      "app_link": "https://iot.mlem.food/control?device=fan&state=on",
+      "deeplink": "smartgarden://control?device=fan&state=on",
+      "api_method": "POST",
+      "api_url": "https://iot.mlem.food/api/control",
+      "api_body": {
+        "device_id": "garden_01",
+        "fan": true,
+        "source": "gemini_routine"
+      }
+    },
+    {
+      "id": "fan_off",
+      "label": "Tắt quạt tản nhiệt",
+      "voice_triggers": [
+        "Tắt quạt vườn",
+        "Tắt quạt tản nhiệt"
+      ],
+      "app_link": "https://iot.mlem.food/control?device=fan&state=off",
+      "deeplink": "smartgarden://control?device=fan&state=off",
+      "api_method": "POST",
+      "api_url": "https://iot.mlem.food/api/control",
+      "api_body": {
+        "device_id": "garden_01",
+        "fan": false,
+        "source": "gemini_routine"
+      }
+    },
+    {
+      "id": "led_on",
+      "label": "Bật đèn LED quang hợp",
+      "voice_triggers": [
+        "Bật đèn vườn",
+        "Bật đèn quang hợp"
+      ],
+      "app_link": "https://iot.mlem.food/control?device=led&state=on",
+      "deeplink": "smartgarden://control?device=led&state=on",
+      "api_method": "POST",
+      "api_url": "https://iot.mlem.food/api/control",
+      "api_body": {
+        "device_id": "garden_01",
+        "led": true,
+        "source": "gemini_routine"
+      }
+    },
+    {
+      "id": "led_off",
+      "label": "Tắt đèn LED quang hợp",
+      "voice_triggers": [
+        "Tắt đèn vườn",
+        "Tắt đèn quang hợp"
+      ],
+      "app_link": "https://iot.mlem.food/control?device=led&state=off",
+      "deeplink": "smartgarden://control?device=led&state=off",
+      "api_method": "POST",
+      "api_url": "https://iot.mlem.food/api/control",
+      "api_body": {
+        "device_id": "garden_01",
+        "led": false,
+        "source": "gemini_routine"
+      }
+    },
+    {
+      "id": "mode_auto",
+      "label": "Chuyển chế độ tự động (AUTO)",
+      "voice_triggers": [
+        "Bật chế độ tự động cho vườn",
+        "Chuyển vườn sang tự động"
+      ],
+      "app_link": "https://iot.mlem.food/control?mode=AUTO",
+      "deeplink": "smartgarden://control?mode=AUTO",
+      "api_method": "POST",
+      "api_url": "https://iot.mlem.food/api/control",
+      "api_body": {
+        "device_id": "garden_01",
+        "mode": "AUTO",
+        "source": "gemini_routine"
+      }
+    },
+    {
+      "id": "mode_manual",
+      "label": "Chuyển chế độ thủ công (MANUAL)",
+      "voice_triggers": [
+        "Chuyển vườn sang thủ công"
+      ],
+      "app_link": "https://iot.mlem.food/control?mode=MANUAL",
+      "deeplink": "smartgarden://control?mode=MANUAL",
+      "api_method": "POST",
+      "api_url": "https://iot.mlem.food/api/control",
+      "api_body": {
+        "device_id": "garden_01",
+        "mode": "MANUAL",
+        "source": "gemini_routine"
+      }
+    }
+  ]
+}

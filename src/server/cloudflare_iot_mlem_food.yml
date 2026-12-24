@@ -1,0 +1,18 @@
+# ============================================================================
+# Cấu hình Cloudflare Tunnel (cloudflared) trỏ domain iot.mlem.food -> port 8910
+# ============================================================================
+# Nếu bạn đang có sẵn 1 Cloudflare Tunnel quản lý domain mlem.food (Dashboard Zero Trust):
+#   1. Vào Cloudflare Zero Trust -> Networks -> Tunnels -> Chọn tunnel đang chạy
+#   2. Tab "Public Hostname" -> "Add a public hostname":
+#        - Subdomain : iot
+#        - Domain    : mlem.food
+#        - Type      : HTTP
+#        - URL       : localhost:8910
+#   3. Nhấn Save hostname -> Truy cập ngay https://iot.mlem.food !
+#
+# Hoặc nếu dùng file config.yml cục bộ, thêm 2 dòng ingress dưới đây vào trước dòng fallback 404:
+
+ingress:
+  - hostname: iot.mlem.food
+    service: http://localhost:8910
+  - service: http_status:404

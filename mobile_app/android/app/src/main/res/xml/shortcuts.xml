@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Built-in Intent App Actions giúp Google Assistant / Gemini truyền tham số feature vào MainActivity -->
+    <!-- Built-in Intent App Actions cho Google Assistant; toàn bộ 8 lối tắt được đẩy qua core-google-shortcuts trong MainActivity -->
     <capability android:name="actions.intent.OPEN_APP_FEATURE">
         <intent
             android:action="android.intent.action.VIEW"
@@ -11,90 +11,4 @@
                 android:key="feature" />
         </intent>
     </capability>
-
-    <!-- 5 lối tắt tĩnh (giới hạn chuẩn Android) gắn sẵn capability-binding cho App Actions -->
-    <shortcut
-        android:shortcutId="pump_on"
-        android:enabled="true"
-        android:shortcutShortLabel="@string/shortcut_pump_on">
-        <intent
-            android:action="android.intent.action.VIEW"
-            android:targetPackage="com.iot.smartgarden.smart_garden_app"
-            android:targetClass="com.iot.smartgarden.smart_garden_app.MainActivity">
-            <extra android:name="feature" android:value="pump_on" />
-        </intent>
-        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
-            <parameter-binding
-                android:key="feature"
-                android:value="pump_on" />
-        </capability-binding>
-    </shortcut>
-
-    <shortcut
-        android:shortcutId="pump_off"
-        android:enabled="true"
-        android:shortcutShortLabel="@string/shortcut_pump_off">
-        <intent
-            android:action="android.intent.action.VIEW"
-            android:targetPackage="com.iot.smartgarden.smart_garden_app"
-            android:targetClass="com.iot.smartgarden.smart_garden_app.MainActivity">
-            <extra android:name="feature" android:value="pump_off" />
-        </intent>
-        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
-            <parameter-binding
-                android:key="feature"
-                android:value="pump_off" />
-        </capability-binding>
-    </shortcut>
-
-    <shortcut
-        android:shortcutId="fan_on"
-        android:enabled="true"
-        android:shortcutShortLabel="@string/shortcut_fan_on">
-        <intent
-            android:action="android.intent.action.VIEW"
-            android:targetPackage="com.iot.smartgarden.smart_garden_app"
-            android:targetClass="com.iot.smartgarden.smart_garden_app.MainActivity">
-            <extra android:name="feature" android:value="fan_on" />
-        </intent>
-        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
-            <parameter-binding
-                android:key="feature"
-                android:value="fan_on" />
-        </capability-binding>
-    </shortcut>
-
-    <shortcut
-        android:shortcutId="led_on"
-        android:enabled="true"
-        android:shortcutShortLabel="@string/shortcut_led_on">
-        <intent
-            android:action="android.intent.action.VIEW"
-            android:targetPackage="com.iot.smartgarden.smart_garden_app"
-            android:targetClass="com.iot.smartgarden.smart_garden_app.MainActivity">
-            <extra android:name="feature" android:value="led_on" />
-        </intent>
-        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
-            <parameter-binding
-                android:key="feature"
-                android:value="led_on" />
-        </capability-binding>
-    </shortcut>
-
-    <shortcut
-        android:shortcutId="mode_auto"
-        android:enabled="true"
-        android:shortcutShortLabel="@string/shortcut_mode_auto">
-        <intent
-            android:action="android.intent.action.VIEW"
-            android:targetPackage="com.iot.smartgarden.smart_garden_app"
-            android:targetClass="com.iot.smartgarden.smart_garden_app.MainActivity">
-            <extra android:name="feature" android:value="mode_auto" />
-        </intent>
-        <capability-binding android:key="actions.intent.OPEN_APP_FEATURE">
-            <parameter-binding
-                android:key="feature"
-                android:value="mode_auto" />
-        </capability-binding>
-    </shortcut>
 </shortcuts>

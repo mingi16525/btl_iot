@@ -3,7 +3,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 OUT_PATH = r"d:\2026.1\IoT\BTL\BTL_IoT\firmware\SoDo_DauNoi_ESP32_SmartGarden.png"
 
-W, H = 2240, 1460
+W, H = 2240, 1295
 img = Image.new("RGB", (W, H), (248, 250, 252))  # Clean light engineering sheet matching user's reference style
 draw = ImageDraw.Draw(img)
 
@@ -34,7 +34,7 @@ for y in range(0, H, 40):
 # Header Banner
 draw.rounded_rectangle([30, 20, W - 30, 112], radius=14, fill=(15, 23, 42))
 draw.text((58, 32), "SƠ ĐỒ ĐẤU NỐI CHÍNH XÁC — ESP32 NodeMCU-32S (38 PIN) + RELAY 4 KÊNH + 2 OLED 128×64", fill=(52, 211, 153), font=f_title)
-draw.text((58, 76), "Đúng vị trí chân thực tế trái/phải của NodeMCU-32S | Đã bổ sung phần đấu tải Bơm 5V & Quạt 5V vào COM/NO của Relay 4 kênh", fill=(203, 213, 225), font=f_sub)
+draw.text((58, 76), "Phân bổ chân vật lý trái/phải NodeMCU-32S (38 chân) | Tách nguồn tải 5V–5A (S-25-5) | 2 bus I2C độc lập (Wire & Wire1)", fill=(203, 213, 225), font=f_sub)
 
 
 def draw_module(x1, y1, x2, y2, title, border_color, fill_color, title_color=(15, 23, 42)):
@@ -227,12 +227,5 @@ draw_wire([(1380, 1110), (1360, 1110)], C_GND, width=3)
 draw_wire([(1920, 955), (1895, 955), (1895, 1250)], C_GND, width=3)
 draw_wire([(1920, 1120), (1895, 1120)], C_GND, width=3)
 
-# ==================== FOOTER NOTES ====================
-draw.rounded_rectangle([30, 1300, W - 30, 1435], radius=12, fill=(15, 23, 42))
-draw.text((55, 1314), "KIỂM TRA ĐÚNG/SAI & LƯU Ý KHI LẮP MẠCH THỰC TẾ:", fill=(52, 211, 153), font=f_box_title)
-draw.text((55, 1348), "• Sơ đồ bạn gửi ĐÚNG hoàn toàn chân GPIO (P4, P21/22, P25, P26, P27, P34), nhưng thiếu phần vẽ tải Bơm/Quạt nối vào COM1-NO1, COM2-NO2 và màn OLED #2 (P16/P17).", fill=(226, 232, 240), font=f_txt)
-draw.text((55, 1376), "• OLED 128×64 (SSD1306) chạy 3.3V (địa chỉ 0x3C) — KHÔNG dùng thư viện LCD 16x2. Firmware smart_garden_esp32.ino đã được viết lại cho 2 màn OLED 128×64.", fill=(186, 230, 253), font=f_txt)
-draw.text((55, 1404), "• Relay 4 kênh DC+/DC-: gạt jumper sang kích mức CAO (H) để tương thích 100% logic 3.3V của ESP32 (nếu relay chỉ kích mức thấp cố định, đổi RELAY_ACTIVE_LOW = true trong code).", fill=(254, 240, 138), font=f_txt)
-
 img.save(OUT_PATH)
-print("Saved updated NodeMCU-32S OLED wiring diagram:", OUT_PATH)
+print("Saved clean NodeMCU-32S OLED wiring diagram:", OUT_PATH)

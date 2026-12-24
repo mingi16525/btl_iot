@@ -1,13 +1,18 @@
 import asyncio
+import base64
+import hashlib
+import hmac
+import html as html_lib
 import json
 import os
 import time
 from typing import Any, Dict, List, Literal, Optional, Set
+from urllib.parse import parse_qs, urlencode
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -24,8 +29,16 @@ SENSOR_LOG_INTERVAL_SEC = int(os.getenv("SENSOR_LOG_INTERVAL_SEC", "10"))
 ANDROID_APP_PACKAGE = os.getenv("ANDROID_APP_PACKAGE", "com.iot.smartgarden.smart_garden_app")
 ANDROID_APP_SHA256 = os.getenv(
     "ANDROID_APP_SHA256",
-    "39:D5:0C:44:78:8F:8C:FF:D9:DF:9B:9F:69:24:7B:20:93:56:5D:4E:78:7F:97:69:FD:68:FC:F1:08:E3:75:55",
+    "39:D5:0C:44:78:8F:8C:FF:D9:DF:9B:9F:69:24:7B:20:93:56:5D:4E:78:7F:97:69:FD:68:FC:F1:08:E3:75:55,"
+    "AD:17:9F:61:5A:59:91:98:C6:78:AB:58:05:7D:FF:E6:F3:24:8D:58:79:73:13:78:62:53:96:60:87:95:E8:D8,"
+    "50:92:E1:0B:01:E9:4A:88:9F:EA:2C:EA:50:2C:0D:24:D8:46:4B:07:E8:6E:2A:53:49:CC:3D:F6:5D:A6:DD:8C,"
+    "22:09:FD:FC:BB:41:26:AB:04:A4:CA:A4:68:B4:04:6C:1A:21:56:5A:86:85:C2:1D:EC:94:41:5D:3B:8F:40:65,"
+    "57:B4:29:B8:55:02:68:DE:A4:5C:45:A6:A7:29:82:2B:E9:38:D7:5F:0A:BF:FB:2F:2D:F9:47:F2:5A:25:19:05",
 )
+SMART_HOME_CLIENT_ID = os.getenv("SMART_HOME_CLIENT_ID", "smartgarden-google-home")
+SMART_HOME_CLIENT_SECRET = os.getenv("SMART_HOME_CLIENT_SECRET", "smartgarden_oauth_secret_2026")
+SMART_HOME_TOKEN_SECRET = os.getenv("SMART_HOME_TOKEN_SECRET", "smartgarden_token_hmac_2026")
+SMART_HOME_PUMP_DURATION_SEC = int(os.getenv("SMART_HOME_PUMP_DURATION_SEC", "5"))
 
 app = FastAPI(
     title="Smart Garden IoT Server",
@@ -198,7 +211,10 @@ async def android_asset_links() -> JSONResponse:
     fingerprints = [fp.strip().upper() for fp in ANDROID_APP_SHA256.split(",") if fp.strip()]
     payload = [
         {
-            "relation": ["delegate_permission/common.handle_all_urls"],
+            "relation": [
+                "delegate_permission/common.handle_all_urls",
+                "delegate_permission/common.get_login_creds",
+            ],
             "target": {
                 "namespace": "android_app",
                 "package_name": ANDROID_APP_PACKAGE,
@@ -495,6 +511,422 @@ async def ws_esp32(
         await hub.disconnect_esp32(device_id, ws)
     except Exception:
         await hub.disconnect_esp32(device_id, ws)
+
+
+# ==================== GOOGLE SMART HOME (CLOUD-TO-CLOUD CHO GEMINI) ====================
+def _b64u_encode(raw: bytes) -> str:
+    return base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
+
+
+def _b64u_decode(text: str) -> bytes:
+    pad = "=" * (-len(text) % 4)
+    return base64.urlsafe_b64decode((text + pad).encode("ascii"))
+
+
+def _sign_smarthome_token(kind: str, sub: str, ttl_sec: int) -> str:
+    payload = {"k": kind, "s": sub, "exp": int(time.time()) + ttl_sec}
+    encoded = _b64u_encode(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
+    sig = hmac.new(
+        SMART_HOME_TOKEN_SECRET.encode("utf-8"),
+        encoded.encode("ascii"),
+        hashlib.sha256,
+    ).digest()
+    return f"{encoded}.{_b64u_encode(sig)}"
+
+
+def _verify_smarthome_token(token: str, expected_kind: str) -> Optional[Dict[str, Any]]:
+    try:
+        encoded, sig_b64 = token.strip().split(".", 1)
+        expected_sig = hmac.new(
+            SMART_HOME_TOKEN_SECRET.encode("utf-8"),
+            encoded.encode("ascii"),
+            hashlib.sha256,
+        ).digest()
+        if not hmac.compare_digest(_b64u_encode(expected_sig), sig_b64):
+            return None
+        payload = json.loads(_b64u_decode(encoded).decode("utf-8"))
+        if payload.get("k") != expected_kind:
+            return None
+        if int(payload.get("exp", 0)) < int(time.time()):
+            return None
+        return payload
+    except Exception:
+        return None
+
+
+def _is_allowed_google_redirect(uri: str) -> bool:
+    return uri.startswith("https://oauth-redirect.googleusercontent.com/r/") or uri.startswith(
+        "https://oauth-redirect-sandbox.googleusercontent.com/r/"
+    ) or uri.startswith(f"{PUBLIC_DOMAIN.rstrip('/')}/")
+
+
+def _smarthome_device_id(suffix: str) -> str:
+    return f"{DEFAULT_DEVICE_ID}_{suffix}"
+
+
+def _build_smarthome_sync_devices() -> List[Dict[str, Any]]:
+    device_info = {
+        "manufacturer": "HUST SoICT Smart Garden IoT",
+        "model": "ESP32-SmartGarden-v1",
+        "hwVersion": "1.0",
+        "swVersion": "1.0.2",
+    }
+    return [
+        {
+            "id": _smarthome_device_id("led"),
+            "type": "action.devices.types.LIGHT",
+            "traits": ["action.devices.traits.OnOff"],
+            "name": {
+                "defaultNames": ["Đèn LED quang hợp"],
+                "name": "Đèn vườn",
+                "nicknames": ["Đèn vườn", "Đèn quang hợp", "Đèn LED vườn", "Garden Light"],
+            },
+            "willReportState": False,
+            "roomHint": "Vườn thông minh",
+            "deviceInfo": device_info,
+        },
+        {
+            "id": _smarthome_device_id("fan"),
+            "type": "action.devices.types.FAN",
+            "traits": ["action.devices.traits.OnOff"],
+            "name": {
+                "defaultNames": ["Quạt tản nhiệt vườn"],
+                "name": "Quạt vườn",
+                "nicknames": ["Quạt vườn", "Quạt tản nhiệt", "Garden Fan"],
+            },
+            "willReportState": False,
+            "roomHint": "Vườn thông minh",
+            "deviceInfo": device_info,
+        },
+        {
+            "id": _smarthome_device_id("pump"),
+            "type": "action.devices.types.SWITCH",
+            "traits": ["action.devices.traits.OnOff"],
+            "name": {
+                "defaultNames": ["Máy bơm nước vườn"],
+                "name": "Máy bơm",
+                "nicknames": ["Máy bơm", "Máy bơm vườn", "Bơm nước", "Tưới cây", "Garden Pump"],
+            },
+            "willReportState": False,
+            "roomHint": "Vườn thông minh",
+            "deviceInfo": device_info,
+        },
+        {
+            "id": _smarthome_device_id("auto"),
+            "type": "action.devices.types.SWITCH",
+            "traits": ["action.devices.traits.OnOff"],
+            "name": {
+                "defaultNames": ["Chế độ tự động vườn"],
+                "name": "Chế độ tự động",
+                "nicknames": ["Chế độ tự động", "Tự động vườn", "Garden Auto"],
+            },
+            "willReportState": False,
+            "roomHint": "Vườn thông minh",
+            "deviceInfo": device_info,
+        },
+        {
+            "id": _smarthome_device_id("sensor"),
+            "type": "action.devices.types.SENSOR",
+            "traits": [
+                "action.devices.traits.TemperatureControl",
+                "action.devices.traits.HumiditySetting",
+            ],
+            "attributes": {
+                "temperatureRange": {"minThresholdCelsius": 0, "maxThresholdCelsius": 60},
+                "temperatureUnitForUX": "C",
+                "queryOnlyTemperatureControl": True,
+                "queryOnlyHumiditySetting": True,
+            },
+            "name": {
+                "defaultNames": ["Cảm biến Vườn Thông Minh"],
+                "name": "Cảm biến vườn",
+                "nicknames": ["Cảm biến vườn", "Vườn thông minh", "Garden Sensor"],
+            },
+            "willReportState": False,
+            "roomHint": "Vườn thông minh",
+            "deviceInfo": device_info,
+        },
+    ]
+
+
+@app.get("/smarthome/oauth/authorize", response_class=HTMLResponse)
+async def smarthome_oauth_authorize_get(
+    client_id: str = Query(default=""),
+    redirect_uri: str = Query(default=""),
+    state: str = Query(default=""),
+    response_type: str = Query(default="code"),
+) -> HTMLResponse:
+    client_id = client_id.strip()
+    redirect_uri = redirect_uri.strip()
+    if client_id != SMART_HOME_CLIENT_ID:
+        raise HTTPException(status_code=400, detail="client_id không hợp lệ.")
+    if not _is_allowed_google_redirect(redirect_uri):
+        raise HTTPException(status_code=400, detail="redirect_uri không được phép.")
+    if response_type != "code":
+        raise HTTPException(status_code=400, detail="Chỉ hỗ trợ response_type=code.")
+
+    esc_cid = html_lib.escape(client_id, quote=True)
+    esc_redir = html_lib.escape(redirect_uri, quote=True)
+    esc_state = html_lib.escape(state, quote=True)
+    page = f"""<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Liên kết Vườn Thông Minh với Google Home</title>
+  <style>
+    body {{
+      margin: 0; padding: 24px; min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      background: #0f172a; color: #e2e8f0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }}
+    .card {{
+      width: 100%; max-width: 420px; background: #1e293b;
+      border: 1px solid #334155; border-radius: 16px; padding: 24px;
+      box-sizing: border-box;
+    }}
+    h1 {{ font-size: 20px; margin: 0 0 8px; color: #34d399; text-align: center; }}
+    p {{ font-size: 14px; color: #94a3b8; line-height: 1.5; text-align: center; }}
+    ul {{ font-size: 14px; color: #cbd5e1; padding-left: 20px; line-height: 1.8; }}
+    button {{
+      width: 100%; padding: 14px; border: none; border-radius: 10px;
+      background: #10b981; color: #ffffff; font-weight: 700; font-size: 15px;
+      cursor: pointer; margin-top: 12px;
+    }}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🌿 Vườn Thông Minh IoT</h1>
+    <p>Cho phép <strong>Google Home &amp; Gemini</strong> điều khiển các thiết bị trong vườn của bạn:</p>
+    <ul>
+      <li>💡 Đèn vườn (Đèn LED quang hợp)</li>
+      <li>🌀 Quạt vườn (Quạt tản nhiệt)</li>
+      <li>💦 Máy bơm (Tưới cây tự động {SMART_HOME_PUMP_DURATION_SEC}s)</li>
+      <li>⚙️ Chế độ tự động (AUTO / MANUAL)</li>
+      <li>🌡️ Cảm biến vườn (Nhiệt độ &amp; Độ ẩm)</li>
+    </ul>
+    <form method="POST" action="/smarthome/oauth/authorize">
+      <input type="hidden" name="client_id" value="{esc_cid}" />
+      <input type="hidden" name="redirect_uri" value="{esc_redir}" />
+      <input type="hidden" name="state" value="{esc_state}" />
+      <button type="submit">✅ Xác nhận liên kết Google Home</button>
+    </form>
+  </div>
+</body>
+</html>"""
+    return HTMLResponse(content=page)
+
+
+@app.post("/smarthome/oauth/authorize")
+async def smarthome_oauth_authorize_post(request: Request) -> RedirectResponse:
+    raw_body = (await request.body()).decode("utf-8", errors="ignore")
+    form = {k: v[0] for k, v in parse_qs(raw_body, keep_blank_values=True).items()}
+    client_id = form.get("client_id", "").strip()
+    redirect_uri = form.get("redirect_uri", "").strip()
+    state = form.get("state", "")
+
+    if client_id != SMART_HOME_CLIENT_ID:
+        raise HTTPException(status_code=400, detail="client_id không hợp lệ.")
+    if not _is_allowed_google_redirect(redirect_uri):
+        raise HTTPException(status_code=400, detail="redirect_uri không được phép.")
+
+    auth_code = _sign_smarthome_token("code", "smartgarden_user_01", ttl_sec=600)
+    sep = "&" if "?" in redirect_uri else "?"
+    target = f"{redirect_uri}{sep}{urlencode({'code': auth_code, 'state': state})}"
+    return RedirectResponse(url=target, status_code=302)
+
+
+@app.post("/smarthome/oauth/token")
+async def smarthome_oauth_token(request: Request) -> JSONResponse:
+    content_type = (request.headers.get("content-type") or "").lower()
+    raw_body = (await request.body()).decode("utf-8", errors="ignore")
+    if "application/json" in content_type:
+        try:
+            params: Dict[str, Any] = json.loads(raw_body or "{}")
+        except Exception:
+            params = {}
+    else:
+        params = {k: v[0] for k, v in parse_qs(raw_body, keep_blank_values=True).items()}
+
+    client_id = str(params.get("client_id", "")).strip()
+    client_secret = str(params.get("client_secret", "")).strip()
+
+    # Hỗ trợ cả HTTP Basic Auth (OAuth2 chuẩn Google)
+    auth_header = request.headers.get("authorization", "")
+    if auth_header.lower().startswith("basic ") and (not client_id or not client_secret):
+        try:
+            decoded = base64.b64decode(auth_header.split(" ", 1)[1].strip()).decode("utf-8")
+            basic_id, basic_secret = decoded.split(":", 1)
+            client_id = client_id or basic_id.strip()
+            client_secret = client_secret or basic_secret.strip()
+        except Exception:
+            pass
+
+    if client_id != SMART_HOME_CLIENT_ID or client_secret != SMART_HOME_CLIENT_SECRET:
+        return JSONResponse(status_code=400, content={"error": "invalid_client"})
+
+    grant_type = str(params.get("grant_type", ""))
+    if grant_type == "authorization_code":
+        code = str(params.get("code", ""))
+        verified = _verify_smarthome_token(code, "code")
+        if not verified:
+            return JSONResponse(status_code=400, content={"error": "invalid_grant"})
+        sub = str(verified.get("s", "smartgarden_user_01"))
+        access_token = _sign_smarthome_token("access", sub, ttl_sec=3600)
+        refresh_token = _sign_smarthome_token("refresh", sub, ttl_sec=31536000)
+        return JSONResponse(
+            content={
+                "token_type": "Bearer",
+                "access_token": access_token,
+                "refresh_token": refresh_token,
+                "expires_in": 3600,
+            }
+        )
+
+    if grant_type == "refresh_token":
+        refresh_token = str(params.get("refresh_token", ""))
+        verified = _verify_smarthome_token(refresh_token, "refresh")
+        if not verified:
+            return JSONResponse(status_code=400, content={"error": "invalid_grant"})
+        sub = str(verified.get("s", "smartgarden_user_01"))
+        access_token = _sign_smarthome_token("access", sub, ttl_sec=3600)
+        return JSONResponse(
+            content={
+                "token_type": "Bearer",
+                "access_token": access_token,
+                "expires_in": 3600,
+            }
+        )
+
+    return JSONResponse(status_code=400, content={"error": "unsupported_grant_type"})
+
+
+@app.post("/smarthome/fulfillment")
+async def smarthome_fulfillment(request: Request) -> JSONResponse:
+    auth_header = request.headers.get("authorization", "")
+    if not auth_header.lower().startswith("bearer "):
+        raise HTTPException(status_code=401, detail="Thiếu Bearer token.")
+    token = auth_header.split(" ", 1)[1].strip()
+    verified = _verify_smarthome_token(token, "access")
+    if not verified:
+        raise HTTPException(status_code=401, detail="Access token không hợp lệ hoặc đã hết hạn.")
+
+    body = await request.json()
+    request_id = str(body.get("requestId", ""))
+    inputs = body.get("inputs") or []
+    if not inputs:
+        return JSONResponse(content={"requestId": request_id, "payload": {}})
+
+    intent = inputs[0].get("intent", "")
+    user_id = str(verified.get("s", "smartgarden_user_01"))
+
+    if intent == "action.devices.SYNC":
+        return JSONResponse(
+            content={
+                "requestId": request_id,
+                "payload": {
+                    "agentUserId": user_id,
+                    "devices": _build_smarthome_sync_devices(),
+                },
+            }
+        )
+
+    if intent == "action.devices.QUERY":
+        state = db.get_device_state(DEFAULT_DEVICE_ID)
+        relays = state.get("relays", {})
+        mode = state.get("mode", "AUTO")
+        req_devices = (inputs[0].get("payload") or {}).get("devices") or []
+        devices_out: Dict[str, Any] = {}
+        for dev in req_devices:
+            dev_id = str(dev.get("id", ""))
+            if dev_id == _smarthome_device_id("led"):
+                devices_out[dev_id] = {"online": True, "status": "SUCCESS", "on": bool(relays.get("led"))}
+            elif dev_id == _smarthome_device_id("fan"):
+                devices_out[dev_id] = {"online": True, "status": "SUCCESS", "on": bool(relays.get("fan"))}
+            elif dev_id == _smarthome_device_id("pump"):
+                devices_out[dev_id] = {"online": True, "status": "SUCCESS", "on": bool(relays.get("pump"))}
+            elif dev_id == _smarthome_device_id("auto"):
+                devices_out[dev_id] = {"online": True, "status": "SUCCESS", "on": mode == "AUTO"}
+            elif dev_id == _smarthome_device_id("sensor"):
+                devices_out[dev_id] = {
+                    "online": True,
+                    "status": "SUCCESS",
+                    "temperatureAmbientCelsius": round(float(state.get("temp", 0.0)), 1),
+                    "humidityAmbientPercent": int(round(float(state.get("hum", 0.0)))),
+                }
+            else:
+                devices_out[dev_id] = {"online": False, "status": "ERROR", "errorCode": "deviceNotFound"}
+        return JSONResponse(content={"requestId": request_id, "payload": {"devices": devices_out}})
+
+    if intent == "action.devices.EXECUTE":
+        commands = (inputs[0].get("payload") or {}).get("commands") or []
+        results: List[Dict[str, Any]] = []
+        for cmd in commands:
+            target_ids = [str(d.get("id", "")) for d in (cmd.get("devices") or [])]
+            executions = cmd.get("execution") or []
+            for exe in executions:
+                exe_cmd = exe.get("command", "")
+                exe_params = exe.get("params") or {}
+                if exe_cmd != "action.devices.commands.OnOff":
+                    results.append(
+                        {
+                            "ids": target_ids,
+                            "status": "ERROR",
+                            "errorCode": "functionNotSupported",
+                        }
+                    )
+                    continue
+
+                on_val = bool(exe_params.get("on", False))
+                req_kwargs: Dict[str, Any] = {
+                    "device_id": DEFAULT_DEVICE_ID,
+                    "source": "google_home_gemini",
+                }
+                ok_ids: List[str] = []
+                unknown_ids: List[str] = []
+                for dev_id in target_ids:
+                    if dev_id == _smarthome_device_id("led"):
+                        req_kwargs["led"] = on_val
+                        ok_ids.append(dev_id)
+                    elif dev_id == _smarthome_device_id("fan"):
+                        req_kwargs["fan"] = on_val
+                        ok_ids.append(dev_id)
+                    elif dev_id == _smarthome_device_id("pump"):
+                        req_kwargs["pump"] = on_val
+                        if on_val and SMART_HOME_PUMP_DURATION_SEC > 0:
+                            req_kwargs["duration_s"] = SMART_HOME_PUMP_DURATION_SEC
+                        ok_ids.append(dev_id)
+                    elif dev_id == _smarthome_device_id("auto"):
+                        req_kwargs["mode"] = "AUTO" if on_val else "MANUAL"
+                        ok_ids.append(dev_id)
+                    else:
+                        unknown_ids.append(dev_id)
+
+                if ok_ids:
+                    await api_control(ControlRequest(**req_kwargs))
+                    results.append(
+                        {
+                            "ids": ok_ids,
+                            "status": "SUCCESS",
+                            "states": {"on": on_val, "online": True},
+                        }
+                    )
+                if unknown_ids:
+                    results.append(
+                        {
+                            "ids": unknown_ids,
+                            "status": "ERROR",
+                            "errorCode": "deviceNotFound",
+                        }
+                    )
+        return JSONResponse(content={"requestId": request_id, "payload": {"commands": results}})
+
+    if intent == "action.devices.DISCONNECT":
+        return JSONResponse(content={})
+
+    return JSONResponse(content={"requestId": request_id, "payload": {}})
 
 
 # ==================== WEBSOCKET CHO WEB & MOBILE APP ====================

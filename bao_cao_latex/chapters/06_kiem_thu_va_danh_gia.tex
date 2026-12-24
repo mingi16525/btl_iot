@@ -1,16 +1,16 @@
-\chapter{Kiểm thử, thực nghiệm và đánh giá hệ thống}
+\chapter[Kiểm thử và đánh giá hệ thống]{Kiểm thử, thực nghiệm và đánh giá hệ thống}
 
 \section{Môi trường kiểm thử và kịch bản đánh giá}
 
 Quá trình kiểm thử được thực hiện theo hai cấp độ nhằm đảm bảo tính toàn vẹn cả về phần mềm lẫn phần cứng:
 \begin{itemize}
-    \item \textbf{Kiểm thử mô phỏng độc lập phần mềm:} Sử dụng kịch bản \texttt{server/mock\_esp32.py} mô phỏng đầy đủ hành vi của ESP32 (biến thiên nhiệt độ, độ ẩm đất khi bật/tắt bơm và quạt, logic \texttt{AUTO} Hysteresis, gửi \texttt{telemetry} 2 giây/lần và phản hồi \texttt{ack}) để kiểm thử Backend FastAPI, SQLite, Web Dashboard và ứng dụng Flutter trước khi ghép mạch thật.
+    \item \textbf{Kiểm thử mô phỏng độc lập phần mềm:} Sử dụng kịch bản \nolinkurl{server/mock_esp32.py} mô phỏng đầy đủ hành vi của ESP32 (biến thiên nhiệt độ, độ ẩm đất khi bật/tắt bơm và quạt, logic \texttt{AUTO} Hysteresis, gửi \texttt{telemetry} 2 giây/lần và phản hồi \texttt{ack}) để kiểm thử Backend FastAPI, SQLite, Web Dashboard và ứng dụng Flutter trước khi ghép mạch thật.
     \item \textbf{Kiểm thử tích hợp toàn phần (End-to-End) trên phần cứng thật:} Sử dụng mạch ESP32 NodeMCU-32S lắp hoàn chỉnh với nguồn S-25-5 (5V--5A), cảm biến DHT11, cảm biến độ ẩm đất trong chậu cây, 2 màn OLED, Relay 4 kênh, máy bơm 5V, quạt 5V và 2 LED trắng; máy chủ FastAPI chạy qua Cloudflare Tunnel tại \texttt{https://iot.mlem.food}; kiểm thử đồng thời trên trình duyệt PC và điện thoại Android cài tệp \texttt{VuonThongMinh\_IoT.apk}.
 \end{itemize}
 
 \section{Kết quả kiểm thử chức năng toàn hệ thống}
 
-Bảng~\ref{tab:test_results} tổng hợp 10 kịch bản kiểm thử cốt lõi bao phủ toàn bộ yêu cầu chức năng và an toàn của hệ thống.
+Bảng~\ref{tab:test_results} tổng hợp 10 kịch bản kiểm thử cốt lõi bao phủ toàn bộ yêu cầu chức năng, liên kết Google Home và an toàn của hệ thống.
 
 \begin{table}[H]
     \centering
@@ -37,31 +37,32 @@ Bảng~\ref{tab:test_results} tổng hợp 10 kịch bản kiểm thử cốt l�
         \addlinespace[2pt]
         TC08 & Đồng bộ ngưỡng \texttt{AUTO} & Đổi ngưỡng trên App/Web gọi \texttt{POST /api/config}, ESP32 nhận gói \texttt{config} và áp dụng ngay; giữ nguyên sau khi mất điện nhờ tải lại từ DB. & Đạt \\
         \addlinespace[2pt]
-        TC09 & Giọng nói Gemini Deep Link & Kích hoạt Routine ``Tưới cây'' hoặc kiểm thử qua lệnh \texttt{adb shell am start}, App nhận URI và gửi lệnh bơm 5 giây thành công. & Đạt \\
+        TC09 & Giọng nói Gemini qua Google Home & Hoàn tất liên kết OAuth 2.0 (\texttt{[test] Vuon Thong Minh}) đồng bộ đủ 5 thiết bị lên Google Home; gọi Gemini từ bên ngoài (``Bật đèn vườn'', ``Tưới cây'', hỏi nhiệt độ) tự động gửi \texttt{EXECUTE}/\texttt{QUERY} về \texttt{iot.mlem.food} và đồng bộ realtime App/ESP32. & Đạt \\
         \addlinespace[2pt]
         TC10 & Phục hồi khi rớt mạng & Rút mạng Internet của router, ESP32 vẫn duy trì vòng lặp \texttt{AUTO} cục bộ; khi có mạng lại tự kết nối WebSocket sau $\le 5$ giây. & Đạt \\
         \bottomrule
     \end{tabularx}
 \end{table}
 
-\section{Phân tích thực nghiệm cơ chế Hysteresis và log truyền thông}
+\section{Phân tích dữ liệu thực nghiệm từ CSDL, cơ chế Hysteresis và log truyền thông}
 
-Hình~\ref{fig:hysteresis_exp} minh họa kết quả đáp ứng theo thời gian của vòng lặp điều khiển tự động \texttt{AUTO} với chu kỳ lấy mẫu 2 giây. Ở biểu đồ trên, khi độ ẩm đất giảm xuống dưới ngưỡng đất khô $35\%$, Relay IN1 lập tức kích hoạt máy bơm và duy trì tưới cho đến khi độ ẩm đạt ngưỡng đủ ẩm $65\%$ (hoặc tối đa 15 giây mỗi đợt) mới ngắt, tạo ra vùng trễ rộng $30\%$ giúp bảo vệ tiếp điểm cơ khí của Relay. Tương tự ở biểu đồ dưới, quạt tản nhiệt chỉ kích hoạt khi nhiệt độ vượt $32{,}0^\circ$C và chỉ ngắt khi làm mát xuống $\le 29{,}0^\circ$C, tránh hiện tượng đóng/mở liên tục do sai số $\pm 1^\circ$C của cảm biến DHT11.
+Hình~\ref{fig:hysteresis_exp} trình bày chuỗi thời gian dữ liệu cảm biến thực tế gồm \textbf{500 bản ghi liên tiếp} (chu kỳ lưu 10 giây/mẫu, tổng thời lượng 92 phút từ 20:41 đến 22:13 ngày 23/12/2026) được trích xuất trực tiếp từ bảng \texttt{sensor\_logs} trên máy chủ vận hành thực tế \texttt{https://iot.mlem.food}. Ở biểu đồ trên, độ ẩm đất thực tế dao động nhẹ trong khoảng $67$--$76\%$ (biên độ nhiễu đo tự nhiên $\pm 2$--$3\%$ sau lọc trung bình 8 mẫu trên kênh \texttt{ADC1}), luôn nằm trên ngưỡng đủ ẩm $65\%$ nên máy bơm giữ trạng thái nghỉ ổn định suốt phiên vận hành. Ở biểu đồ dưới, nhiệt độ không khí từ DHT11 giảm tự nhiên theo môi trường từ $25{,}9^\circ$C xuống $22{,}0^\circ$C, đi kèm độ ẩm không khí tăng tương ứng từ $62{,}6\%$ lên $78{,}8\%$ và nằm dưới ngưỡng kích hoạt quạt ($28{,}0^\circ$C theo cấu hình tại thời điểm ghi log).
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{images/fig_6_1_bieu_do_thuc_nghiem_hysteresis.png}
-    \caption{Biểu đồ thực nghiệm đáp ứng điều khiển tự động theo vùng trễ Hysteresis của độ ẩm đất và nhiệt độ không khí}
+    \caption{Chuỗi thời gian dữ liệu cảm biến thực tế trích xuất từ bảng \texttt{sensor\_logs} trên máy chủ \texttt{iot.mlem.food} (500 mẫu liên tiếp, 10 giây/mẫu, khung giờ 20:41--22:13 ngày 23/12/2026)}
     \label{fig:hysteresis_exp}
 \end{figure}
 
-Hình~\ref{fig:serial_logs} ghi lại nhật ký truyền thông trên Serial Monitor của ESP32 (115200\,baud) xác nhận quá trình quét Wi-Fi, kết nối thành công WebSocket SSL tới \texttt{iot.mlem.food}, nhận gói \texttt{config} đồng bộ từ máy chủ và phản hồi gói \texttt{ack} ngay sau khi thực thi lệnh điều khiển.
+Do độ ẩm đất thật và nhiệt độ phòng biến thiên chậm trong điều kiện tự nhiên, để kiểm chứng trực tiếp ngưỡng đóng/ngắt của thuật toán vùng trễ \textbf{Hysteresis} (chế độ \texttt{AUTO}), nhóm thực hiện phép thử kích thích cưỡng bức trên mô hình phần cứng (ghi hình tại \textbf{Video~5}, Mục~\ref{sec:video_demo}): khi rút cảm biến độ ẩm đất xuống dưới ngưỡng khô, Relay IN1 tự động bật bơm và tự ngắt khi đất đủ ẩm hoặc hết 15 giây; tương tự khi gia nhiệt trực tiếp lên cảm biến DHT11 vượt $32{,}0^\circ$C (đạt đỉnh $34{,}1^\circ$C), quạt tản nhiệt lập tức bật và tiếp tục duy trì chạy ổn định xuyên suốt vùng trễ ($31{,}9^\circ$C $\rightarrow$ $29{,}3^\circ$C) cho đến khi nhiệt độ hạ xuống $28{,}9^\circ$C ($\le 29{,}0^\circ$C) mới tự động ngắt, triệt tiêu hiện tượng đóng/mở Relay liên tục do sai số $\pm 2^\circ$C của DHT11.
 
-% [CAN THAY ANH CHUP THAT]: Ghi de file images/fig_6_2_ket_qua_serial_va_log_kiem_thu.png
+Hình~\ref{fig:serial_logs} ghi lại bảng \textbf{Nhật ký điều khiển gần nhất} (\texttt{command\_logs}) trích xuất trực tiếp từ giao diện Web Dashboard tại \texttt{https://iot.mlem.food}, xác thực toàn bộ chuỗi lệnh điều khiển (\texttt{control}) và đồng bộ ngưỡng cấu hình (\texttt{update\_config}) xuất phát từ nhiều nguồn (\texttt{web}, \texttt{google\_home\_gemini}) đều mang đúng định dạng JSON và được chuyển phát thành công (\texttt{sent\_to\_esp32}) xuống vi điều khiển ESP32 qua kênh WebSocket SSL.
+
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.92\textwidth]{images/fig_6_2_ket_qua_serial_va_log_kiem_thu.png}
-    \caption{Kết quả nhật ký Serial Monitor ESP32 xác thực giao tiếp WebSocket SSL và phản hồi ACK}
+    \includegraphics[width=0.96\textwidth]{images/fig_6_2_ket_qua_serial_va_log_kiem_thu.png}
+    \caption[Kết quả bảng nhật ký điều khiển (\texttt{command\_logs}) thực tế tại \texttt{iot.mlem.food}]{Kết quả bảng nhật ký điều khiển (\texttt{command\_logs}) thực tế tại \nolinkurl{https://iot.mlem.food} xác thực giao tiếp đa nguồn xuống ESP32}
     \label{fig:serial_logs}
 \end{figure}
 
@@ -96,24 +97,26 @@ Bảng~\ref{tab:performance_eval} tổng hợp các chỉ tiêu hiệu năng qua
 
 Để minh chứng trực quan hoạt động thực tế của mô hình phần cứng, quá trình cấu hình Wi-Fi Captive Portal, đồng bộ đa nền tảng và điều khiển bằng giọng nói trợ lý ảo Gemini, nhóm đính kèm các video quay thực nghiệm lưu trữ trên Google Drive dưới đây.
 
-% ==============================================================================
-% HUONG DAN DIEN LINK GOOGLE DRIVE:
-% Thay the chuoi "https://drive.google.com/file/d/DIEN_LINK_VIDEO_X/view"
-% bang link chia se cong khai (Bat ky ai co lien ket deu co the xem) tu Google Drive.
-% ==============================================================================
+\videodemo{Video Tổng hợp (04:14): Trình diễn toàn bộ 5 chức năng thực tế của hệ thống}%
+{Tổng hợp liền mạch cả 5 nội dung demo kèm thẻ chuyển cảnh phân đoạn: \textbf{[00:02]} Cấu hình Wi-Fi Captive Portal $\rightarrow$ \textbf{[00:42]} Điều khiển Web Dashboard $\rightarrow$ \textbf{[01:06]} Đồng bộ Cloud-to-cloud Google Home $\rightarrow$ \textbf{[01:41]} Điều khiển giọng nói Gemini $\rightarrow$ \textbf{[02:39]} Vận hành chế độ tự động \texttt{AUTO} (Hysteresis).}%
+{https://drive.google.com/file/d/1dYXX2Y5RJci6RJ1LEdVXNBKWOyvWyAYt/view?usp=drive_link}
 
-\videodemo{Video 1: Tổng quan mô hình phần cứng và vận hành chế độ AUTO (Hysteresis)}%
-{Giới thiệu chi tiết bố trí phần cứng ESP32, cảm biến DHT11, cảm biến độ ẩm đất, 2 màn OLED, nguồn 5V--5A; thực nghiệm rút cảm biến độ ẩm đất để bơm tự bật/ngắt và gia nhiệt để quạt tự vận hành theo ngưỡng Hysteresis.}%
-{https://drive.google.com/file/d/DIEN_LINK_VIDEO_1_PHAN_CUNG_AUTO/view}
+\videodemo{Video 1: Cấu hình Wi-Fi không cần nạp code qua Captive Portal (Flash NVS)}%
+{Minh họa kết nối vào điểm truy cập \texttt{SmartGarden\_Setup} do ESP32 phát ra, trình duyệt tự động mở Captive Portal quét danh sách Wi-Fi kèm cường độ tín hiệu (dBm), lưu SSID/mật khẩu vào Flash NVS và ESP32 tự khởi động lại kết nối tới máy chủ \texttt{iot.mlem.food}.}%
+{https://drive.google.com/file/d/1L_2AG3w27GWv4Uh6UDVhJb6ZeLDr_OQ0/view?usp=drive_link}
 
-\videodemo{Video 2: Cấu hình Wi-Fi không cần nạp code qua Captive Portal \& Hiển thị 2 màn hình OLED}%
-{Minh họa tình huống ESP32 chưa có mạng tự phát điểm truy cập \texttt{SmartGarden\_Setup}, dùng điện thoại truy cập \texttt{192.168.4.1} chọn Wi-Fi lưu vào Flash NVS, tự khởi động lại và hiển thị thông số trên 2 màn OLED.}%
-{https://drive.google.com/file/d/DIEN_LINK_VIDEO_2_CAPTIVE_PORTAL_OLED/view}
+\videodemo{Video 2: Giám sát và điều khiển thời gian thực qua Web Dashboard}%
+{Trình diễn thao tác điều khiển trực tiếp từ Web Dashboard tại \texttt{https://iot.mlem.food} đồng bộ tức thời xuống mô hình phần cứng thật: bật/tắt cụm 2 đèn LED quang hợp, quạt tản nhiệt và máy bơm nước với độ trễ dưới 1 giây.}%
+{https://drive.google.com/file/d/1cYTowYxRFvhdNNJvcGBsp1Vd_LyxGpsa/view?usp=drive_link}
 
-\videodemo{Video 3: Giám sát và điều khiển thời gian thực đa nền tảng (Web Dashboard \& App Android Flutter)}%
-{Trình diễn đồng bộ thời gian thực giữa mô hình phần cứng, Web Dashboard tại \texttt{https://iot.mlem.food} và ứng dụng Android Flutter: bật/tắt Bơm (Tưới 5s), Quạt, Đèn LED, đổi ngưỡng \texttt{AUTO} và theo dõi biểu đồ Chart.js.}%
-{https://drive.google.com/file/d/DIEN_LINK_VIDEO_3_WEB_APP_REALTIME/view}
+\videodemo{Video 3: Đồng bộ hai chiều Cloud-to-cloud giữa Google Home (5 thiết bị) và Web Dashboard}%
+{Minh họa 5 thiết bị vườn (\textit{Đèn vườn}, \textit{Quạt vườn}, \textit{Máy bơm}, \textit{Chế độ tự động}, \textit{Cảm biến vườn}) đã liên kết OAuth 2.0 trong ứng dụng Google Home (nhà \texttt{SmartGarden}): truy vấn nhiệt độ/độ ẩm thời gian thực và thao tác bật/tắt từng thiết bị đồng bộ tức thì hai chiều với Web Dashboard.}%
+{https://drive.google.com/file/d/1gGksLHO5lVuZjmEf6LEQNDfNbDRZovz4/view?usp=drive_link}
 
 \videodemo{Video 4: Điều khiển Vườn Thông Minh bằng giọng nói tiếng Việt qua Trợ lý ảo Gemini}%
-{Minh họa thiết lập và kích hoạt lệnh giọng nói trên Google Assistant / Gemini Routine (ví dụ ``Tưới cây'', ``Bật quạt vườn'', ``Bật đèn quang hợp'') mở Deep Link \texttt{smartgarden://control?...} điều khiển trực tiếp phần cứng.}%
-{https://drive.google.com/file/d/DIEN_LINK_VIDEO_4_GEMINI_VOICE/view}
+{Quay trực tiếp quá trình ra lệnh giọng nói tiếng Việt qua trợ lý ảo Gemini trên điện thoại (lệnh đơn ``Bật/Tắt đèn vườn'', ``Bật quạt'', ``Bật máy bơm'' và lệnh gộp ``Tắt quạt và tắt máy bơm'') điều khiển đồng thời phần cứng ESP32 và cập nhật tức thời lên Web Dashboard.}%
+{https://drive.google.com/file/d/1n1jGWqb0zzf-EKhTgwMj52luI3i3PXDZ/view?usp=drive_link}
+
+\videodemo{Video 5: Tổng quan mô hình phần cứng và vận hành chế độ AUTO (Hysteresis)}%
+{Trình diễn trực tiếp mô hình phần cứng ESP32, cảm biến DHT11, cảm biến độ ẩm đất, 2 màn OLED và Web Dashboard: kiểm chứng chế độ tự động \texttt{AUTO} khi máy bơm tự bật/ngắt theo độ ẩm đất và quạt tản nhiệt tự bật khi vượt $32{,}0^\circ$C (đạt $34{,}1^\circ$C), giữ chạy qua vùng trễ rồi tự ngắt ở $28{,}9^\circ$C.}%
+{https://drive.google.com/file/d/1oA78_oTbUP0DAUf86gxaBi83i5P-xxE3/view?usp=drive_link}

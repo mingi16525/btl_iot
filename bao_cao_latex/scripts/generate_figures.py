@@ -237,13 +237,13 @@ def gen_fig_2_1_architecture():
         "  khiển theo nguồn (web/app/gemini/timer)"
     ], AMBER)
 
-    card(925, 780, 1345, 1005, "Mô-đun kiểm thử & Cấu hình AI", [
-        "mock_esp32.py: giả lập ESP32 full-duplex",
-        "  phục vụ kiểm thử Web/App độc lập",
-        "openapi_gemini.yaml: đặc tả OpenAPI 3.0.3",
-        "gemini_assistant_config.json: khai báo",
-        "  4 tool Function Calling cho Gemini AI"
-    ], SLATE)
+    card(925, 780, 1345, 1005, "Google Smart Home (Cloud-to-cloud)", [
+        "OAuth 2.0: /smarthome/oauth/authorize",
+        "  & /token (HMAC-SHA256 không trạng thái)",
+        "Fulfillment: /smarthome/fulfillment",
+        "  xử lý SYNC, QUERY, EXECUTE, DISCONNECT",
+        "mock_esp32.py: giả lập ESP32 kiểm thử"
+    ], ROSE)
 
     # Layer 4 cards
     card(1425, 245, 1860, 480, "Web Dashboard (iot.mlem.food)", [
@@ -258,18 +258,18 @@ def gen_fig_2_1_architecture():
     card(1425, 505, 1860, 745, "Ứng dụng Android Flutter", [
         "Material 3 Dark Theme, kết nối WSS",
         "Tab 1: Giám sát & điều khiển thiết bị",
-        "Tab 2: Danh sách Deep Link & Ngưỡng",
+        "Tab 2: Cấu hình 4 ngưỡng AUTO & Server",
         "Hỗ trợ đổi URL Server động (SharedPrefs)",
-        "Đăng ký Intent smartgarden://control",
-        "Tích hợp Android shortcuts.xml"
+        "Tự nối lại WebSocket sau 3s khi mất mạng",
+        "Đồng bộ trạng thái tức thì với Google Home"
     ], VIOLET)
 
-    card(1425, 770, 1860, 1005, "Trợ lý ảo Gemini (Voice & AI)", [
-        "Cách 1: Google Assistant / Gemini Routine",
-        "  -> Deep Link smartgarden://control?...",
-        "Cách 2: Gemini 2.5 Flash Function Calling",
-        "  -> Gọi thẳng REST API (/api/control,...)",
-        "Mặc định an toàn duration_s = 5s khi tưới"
+    card(1425, 770, 1860, 1005, "Google Home & Trợ lý ảo Gemini", [
+        "Dịch vụ liên kết: [test] Vuon Thong Minh",
+        "5 thiết bị: Đèn, Quạt, Bơm (5s), AUTO,",
+        "  Cảm biến vườn (Nhiệt độ & Độ ẩm)",
+        "Extension @Google Home trên Gemini Android",
+        "Chia sẻ đa người dùng qua nhà SmartGarden"
     ], ROSE)
 
     # Inter-layer Arrows
@@ -284,7 +284,7 @@ def gen_fig_2_1_architecture():
     draw_arrow(draw, 1345, 885, 1425, 885, ROSE, width=4, bidirectional=True)
     draw_label_pill(draw, 1385, 325, "WSS/REST", bg=WHITE, fg=VIOLET, border=VIOLET)
     draw_label_pill(draw, 1385, 590, "WSS/REST", bg=WHITE, fg=VIOLET, border=VIOLET)
-    draw_label_pill(draw, 1385, 850, "REST/Link", bg=WHITE, fg=ROSE, border=ROSE)
+    draw_label_pill(draw, 1385, 850, "OAuth2/JSON", bg=WHITE, fg=ROSE, border=ROSE)
 
     out = os.path.join(IMG_DIR, "fig_2_1_kien_truc_tong_the.png")
     img.save(out, dpi=(300, 300))
@@ -322,10 +322,10 @@ def gen_fig_2_2_sequence():
     draw.rounded_rectangle([40, 250, 520, 290], radius=8, fill=EMERALD)
     draw.text((56, 258), "LUỒNG 1: ĐỌC CẢM BIẾN & TELEMETRY (CHU KỲ 2s)", font=F_SMALL_B, fill=WHITE)
 
-    # Phase 2 box: Remote Control & Gemini
+    # Phase 2 box: Remote Control & Gemini + Google Home
     draw.rounded_rectangle([40, 595, W - 40, 1070], radius=12, fill=(245, 243, 255, 80), outline=VIOLET, width=2)
-    draw.rounded_rectangle([40, 595, 660, 635], radius=8, fill=VIOLET)
-    draw.text((56, 603), "LUỒNG 2: ĐIỀU KHIỂN TỪ XA (WEB / APP / GEMINI DEEP LINK)", font=F_SMALL_B, fill=WHITE)
+    draw.rounded_rectangle([40, 595, 760, 635], radius=8, fill=VIOLET)
+    draw.text((56, 603), "LUỒNG 2: ĐIỀU KHIỂN TỪ XA (WEB / APP / GEMINI + GOOGLE HOME)", font=F_SMALL_B, fill=WHITE)
 
     # Re-draw lifelines cleanly inside boxes
     for _, cx, _ in actors:
@@ -345,10 +345,10 @@ def gen_fig_2_2_sequence():
 
     # Phase 2 messages
     draw.rounded_rectangle([1385, 650, 1885, 712], radius=8, fill=WHITE, outline=ROSE, width=2)
-    draw_multiline_centered(draw, 1635, 656, ["Người dùng nói 'Tưới cây'", "smartgarden://control?device=pump&state=on&duration=5"], F_SMALL, ROSE, line_gap=4)
+    draw_multiline_centered(draw, 1635, 656, ["Người dùng gọi Gemini: 'Tưới cây'", "Extension @Google Home -> Cloud-to-cloud"], F_SMALL, ROSE, line_gap=4)
 
-    seq_msg(1680, 910, 755, "5. POST https://iot.mlem.food/api/control {pump:true, duration_s:5, source:'gemini_deeplink'}", VIOLET)
-    seq_msg(910, 1280, 815, "6. Cập nhật mode='MANUAL', pump=1 & ghi command_logs", SLATE)
+    seq_msg(1680, 910, 755, "5. POST /smarthome/fulfillment (EXECUTE: garden_01_pump ON, Bearer token)", VIOLET)
+    seq_msg(910, 1280, 815, "6. api_control(source='google_home_gemini', pump=True, duration_s=5)", SLATE)
     seq_msg(910, 190, 880, "7. WSS Command -> ESP32 {type:'command', cmd_id, payload:{pump:true, duration_s:5}}", AMBER)
 
     # ESP32 action note
@@ -356,7 +356,7 @@ def gen_fig_2_2_sequence():
     draw_multiline_centered(draw, 200, 908, ["Kích Relay IN1 (GPIO 26)", "Cập nhật OLED #2 & hẹn tắt 5s"], F_SMALL, EMERALD, line_gap=2)
 
     seq_msg(190, 910, 995, "8. WSS ACK {type:'ack', cmd_id, ok:true} + gửi telemetry mới", EMERALD)
-    seq_msg(910, 1680, 1045, "9. Broadcast trạng thái mới & hiển thị SnackBar thành công trên Web/App", VIOLET)
+    seq_msg(910, 1680, 1045, "9. Trả SUCCESS cho Google Home & broadcast WSS cập nhật Web/App realtime", VIOLET)
 
     out = os.path.join(IMG_DIR, "fig_2_2_luong_du_lieu_va_dieu_khien.png")
     img.save(out, dpi=(300, 300))
@@ -583,53 +583,53 @@ def gen_fig_4_1_sqlite_erd():
 
 
 # ==============================================================================
-# 5. FIG 5.1: KIẾN TRÚC 2 PHƯƠNG THỨC TÍCH HỢP TRỢ LÝ ẢO GEMINI
+# 5. FIG 5.1: KIẾN TRÚC TÍCH HỢP TRỢ LÝ ẢO GEMINI + GOOGLE HOME CLOUD-TO-CLOUD
 # ==============================================================================
 def gen_fig_5_1_gemini_arch():
     W, H = 1920, 1020
     img, draw = new_canvas(
         W, H,
-        "KIẾN TRÚC TÍCH HỢP TRỢ LÝ ẢO GEMINI ĐIỀU KHIỂN VƯỜN THÔNG MINH",
-        "Hỗ trợ song song 2 phương thức: (1) Verified Android App Links HTTPS (open_url)  &  (2) Gemini API Function Calling (gemini-2.5-flash)"
+        "KIẾN TRÚC TÍCH HỢP TRỢ LÝ ẢO GEMINI QUA GOOGLE HOME CLOUD-TO-CLOUD",
+        "Liên kết OAuth 2.0 (HMAC-SHA256) và điều khiển trực tiếp 5 thiết bị vườn qua Extension @Google Home trên Android"
     )
 
-    # Top Lane: Method 1 (Verified Android App Links)
-    draw.rounded_rectangle([40, 150, 1880, 540], radius=16, fill=EMERALD_BG, outline=EMERALD, width=3)
-    draw.rounded_rectangle([40, 150, 920, 198], radius=10, fill=EMERALD)
-    draw.text((60, 162), "PHƯƠNG THỨC 1: GEMINI SKILL / ROUTINE (VERIFIED ANDROID APP LINKS HTTPS)", font=F_H3, fill=WHITE)
+    # Top Lane: OAuth 2.0 Linking & Device SYNC
+    draw.rounded_rectangle([40, 150, 1880, 540], radius=16, fill=BLUE_BG, outline=BLUE, width=3)
+    draw.rounded_rectangle([40, 150, 960, 198], radius=10, fill=BLUE)
+    draw.text((60, 162), "LUỒNG 1: LIÊN KẾT TÀI KHOẢN OAUTH 2.0 & ĐỒNG BỘ 5 THIẾT BỊ (SYNC)", font=F_H3, fill=WHITE)
 
     m1_boxes = [
-        (75, 240, 385, 485, "1. Lệnh giọng nói", [
-            "Người dùng nói tiếng Việt:",
-            "• \"Bật máy bơm\" (5 giây)",
-            "• \"Bật quạt vườn\"",
-            "• \"Bật đèn vườn\"",
-            "• \"Chuyển chế độ tự động\"",
-            "Gemini gọi công cụ open_url"
-        ], ROSE),
-        (455, 240, 835, 485, "2. Verified App Link HTTPS", [
-            "https://iot.mlem.food/control",
-            "  ?device=pump&state=on",
-            "  &duration=5",
-            "autoVerify=true xác thực qua",
-            "/.well-known/assetlinks.json",
-            "(Dự phòng: smartgarden://)"
+        (75, 240, 415, 485, "1. Google Home App", [
+            "Chọn '+ -> Hoạt động với Google'",
+            "Chọn [test] Vuon Thong Minh",
+            "Gán nhà: SmartGarden",
+            "Phòng: Vườn thông minh",
+            "Hỗ trợ mời nhiều thành viên",
+            "(kết hợp phân quyền IAM)"
         ], BLUE),
-        (905, 240, 1345, 485, "3. Flutter App (app_links)", [
-            "Mở thẳng App không qua trình duyệt",
-            "isSmartGardenControlUri() duyệt",
-            "HTTPS App Link & custom scheme",
-            "Chống trùng lệnh (dedup 1.5s)",
-            "Gửi HTTP POST /api/control",
-            "source = 'gemini_applink'"
+        (485, 240, 885, 485, "2. OAuth 2.0 Authorize", [
+            "GET/POST /smarthome/oauth/authorize",
+            "Kiểm tra client_id & redirect_uri",
+            "thuộc oauth-redirect.googleusercontent",
+            "Hiển thị trang xác nhận tiếng Việt",
+            "Cấp mã authorization_code (10 phút)",
+            "ký toàn vẹn bằng HMAC-SHA256"
         ], VIOLET),
-        (1415, 240, 1845, 485, "4. Thực thi & Phản hồi", [
-            "Server đẩy lệnh WebSocket",
-            "xuống ESP32 + bật hẹn giờ 5s",
-            "ESP32 kích Relay IN1 & trả ACK",
-            "App hiện SnackBar xác nhận:",
-            "\"Gemini -> Bật Máy bơm (5s)",
-            " thành công!\""
+        (955, 240, 1365, 485, "3. OAuth 2.0 Token", [
+            "POST /smarthome/oauth/token",
+            "Xác thực client_id & client_secret",
+            "Hỗ trợ Form / JSON / Basic Auth",
+            "Cấp access_token (hạn 1 giờ)",
+            "và refresh_token (hạn 365 ngày)",
+            "Không cần lưu phiên trong RAM"
+        ], AMBER),
+        (1435, 240, 1845, 485, "4. Fulfillment SYNC", [
+            "POST /smarthome/fulfillment",
+            "Intent: action.devices.SYNC",
+            "Đồng bộ 5 thiết bị về Google Home:",
+            "• Đèn vườn (LIGHT) & Quạt (FAN)",
+            "• Máy bơm (SWITCH 5s) & AUTO",
+            "• Cảm biến vườn (Temp, Humidity)"
         ], EMERALD),
     ]
     for x1, y1, x2, y2, t, bl, col in m1_boxes:
@@ -639,47 +639,47 @@ def gen_fig_5_1_gemini_arch():
         for b in bl:
             draw.text((x1 + 16, cy), b, font=F_SMALL, fill=SLATE)
             cy += 28
-    draw_arrow(draw, 385, 362, 455, 362, EMERALD, width=4)
-    draw_arrow(draw, 835, 362, 905, 362, EMERALD, width=4)
-    draw_arrow(draw, 1345, 362, 1415, 362, EMERALD, width=4)
+    draw_arrow(draw, 415, 362, 485, 362, BLUE, width=4)
+    draw_arrow(draw, 885, 362, 955, 362, BLUE, width=4)
+    draw_arrow(draw, 1365, 362, 1435, 362, BLUE, width=4)
 
-    # Bottom Lane: Method 2 (Gemini API Function Calling)
-    draw.rounded_rectangle([40, 580, 1880, 980], radius=16, fill=VIOLET_BG, outline=VIOLET, width=3)
-    draw.rounded_rectangle([40, 580, 860, 628], radius=10, fill=VIOLET)
-    draw.text((60, 592), "PHƯƠNG THỨC 2: GEMINI API FUNCTION CALLING (MỞ RỘNG AI AGENT)", font=F_H3, fill=WHITE)
+    # Bottom Lane: Gemini Voice Control (EXECUTE / QUERY) & Realtime Sync
+    draw.rounded_rectangle([40, 580, 1880, 980], radius=16, fill=EMERALD_BG, outline=EMERALD, width=3)
+    draw.rounded_rectangle([40, 580, 980, 628], radius=10, fill=EMERALD)
+    draw.text((60, 592), "LUỒNG 2: ĐIỀU KHIỂN GIỌNG NÓI GEMINI (EXECUTE / QUERY) & ĐỒNG BỘ REALTIME", font=F_H3, fill=WHITE)
 
     m2_boxes = [
-        (75, 670, 445, 930, "1. Hội thoại ngôn ngữ tự nhiên", [
-            "Câu hỏi đa dạng & ngữ cảnh:",
-            "• \"Vườn bây giờ nóng không?\"",
-            "• \"Đất có đang khô không?\"",
-            "• \"Đặt ngưỡng đất khô 40%\"",
-            "• \"Tưới cây giúp tôi nhé\"",
-            "Model: gemini-2.5-flash"
+        (75, 670, 445, 930, "1. Ra lệnh giọng nói Gemini", [
+            "Gọi Gemini từ bất kỳ màn hình nào:",
+            "• \"Bật / Tắt đèn vườn\"",
+            "• \"Bật quạt và tưới cây\"",
+            "• \"Bật chế độ tự động\"",
+            "• \"Nhiệt độ cảm biến vườn?\"",
+            "Skill: quản-lý-vườn-thông-minh"
+        ], ROSE),
+        (515, 670, 955, 930, "2. Extension @Google Home", [
+            "Gemini tự chọn công cụ Google Home",
+            "Gửi HTTPS + Authorization: Bearer",
+            "tới iot.mlem.food/smarthome/fulfillment",
+            "• EXECUTE (action.devices.commands.OnOff)",
+            "• QUERY (đọc trạng thái & cảm biến)",
+            "Hoàn toàn rảnh tay, không mở app"
         ], VIOLET),
-        (515, 670, 985, 930, "2. Khai báo Tools (Function Calling)", [
-            "Cấu hình: gemini_assistant_config.json",
-            "Đặc tả: openapi_gemini.yaml (OpenAPI 3.0.3)",
-            "4 hàm chuẩn hóa (functionDeclarations):",
-            "• get_garden_status(device_id)",
-            "• control_garden_device(pump,fan,led,dur)",
-            "• update_garden_thresholds(...) & history"
-        ], BLUE),
-        (1055, 670, 1445, 930, "3. Ánh xạ REST API", [
-            "endpoint_bindings -> iot.mlem.food:",
-            "• GET  /api/status",
-            "• POST /api/control",
-            "• POST /api/config",
-            "• GET  /api/history",
-            "An toàn: mặc định duration_s = 5"
+        (1025, 670, 1435, 930, "3. Backend FastAPI & SQLite", [
+            "Xác thực Bearer token (HMAC)",
+            "Gọi tái sử dụng api_control()",
+            "source = 'google_home_gemini'",
+            "Bật bơm tự gán duration_s = 5s",
+            "Lưu device_state + command_logs",
+            "Đẩy lệnh WSS xuống ESP32"
         ], AMBER),
-        (1515, 670, 1845, 930, "4. Trả lời tiếng Việt", [
-            "Nhận JSON kết quả thời gian",
-            "thực từ Server FastAPI",
-            "Gemini tổng hợp câu trả lời",
-            "tự nhiên bằng tiếng Việt kèm",
-            "số liệu °C, % ẩm, trạng thái",
-            "bơm/quạt/đèn chính xác"
+        (1505, 670, 1845, 930, "4. ESP32 & Web/App Realtime", [
+            "ESP32 kích Relay / LED tức thì",
+            "Cập nhật OLED #2 & phản hồi ACK",
+            "Server broadcast WSS /ws/client",
+            "Web Dashboard & Flutter App tự",
+            "nhảy công tắc theo thời gian thực",
+            "Gemini đọc xác nhận tiếng Việt"
         ], EMERALD),
     ]
     for x1, y1, x2, y2, t, bl, col in m2_boxes:
@@ -689,9 +689,9 @@ def gen_fig_5_1_gemini_arch():
         for b in bl:
             draw.text((x1 + 16, cy), b, font=F_SMALL, fill=SLATE)
             cy += 28
-    draw_arrow(draw, 445, 800, 515, 800, VIOLET, width=4)
-    draw_arrow(draw, 985, 800, 1055, 800, VIOLET, width=4)
-    draw_arrow(draw, 1445, 800, 1515, 800, VIOLET, width=4)
+    draw_arrow(draw, 445, 800, 515, 800, EMERALD, width=4)
+    draw_arrow(draw, 955, 800, 1025, 800, EMERALD, width=4)
+    draw_arrow(draw, 1435, 800, 1505, 800, EMERALD, width=4)
 
     out = os.path.join(IMG_DIR, "fig_5_1_kien_truc_tich_hop_gemini.png")
     img.save(out, dpi=(300, 300))
@@ -699,86 +699,73 @@ def gen_fig_5_1_gemini_arch():
 
 
 # ==============================================================================
-# 6. FIG 6.1: BIỂU ĐỒ THỰC NGHIỆM ĐIỀU KHIỂN TỰ ĐỘNG HYSTERESIS (MATPLOTLIB)
+# 6. FIG 6.1: BIỂU ĐỒ DỮ LIỆU CẢM BIẾN THỰC TẾ TỪ BẢNG SENSOR_LOGS (500 MẪU, 10s/MẪU)
 # ==============================================================================
 def gen_fig_6_1_hysteresis_chart():
+    import json
+    from datetime import datetime
+    import matplotlib.dates as mdates
+
     plt.rcParams["font.family"] = "Segoe UI"
     plt.rcParams["axes.unicode_minus"] = False
 
-    t = np.arange(0, 121, 2)  # 0..120s, step 2s (chu kỳ cảm biến 2s)
+    data_path = os.path.join(os.path.dirname(__file__), "sensor_logs_real_20261223.json")
+    with open(data_path, "r", encoding="utf-8") as f:
+        raw = json.load(f)
+    items = raw["items"]
 
-    # Simulate realistic soil moisture + pump hysteresis (Dry=35%, Wet=65%, max 15s burst)
-    soil = []
-    pump = []
-    cur_s = 50.0
-    p_on = False
-    p_timer = 0
-    for sec in t:
-        soil.append(cur_s)
-        if not p_on and cur_s < 35.0:
-            p_on = True
-            p_timer = 0
-        elif p_on and (cur_s >= 65.0 or p_timer >= 15):
-            p_on = False
-        pump.append(1 if p_on else 0)
-        if p_on:
-            cur_s = min(72.0, cur_s + 5.2)
-            p_timer += 2
-        else:
-            cur_s = max(25.0, cur_s - 1.45)
-
-    # Simulate realistic temperature + fan hysteresis (High=32°C, Low=29°C)
-    temp = []
-    fan = []
-    cur_t = 30.2
-    f_on = False
-    for sec in t:
-        temp.append(cur_t)
-        if not f_on and cur_t > 32.0:
-            f_on = True
-        elif f_on and cur_t <= 29.0:
-            f_on = False
-        fan.append(1 if f_on else 0)
-        if f_on:
-            cur_t = max(28.0, cur_t - 0.36)
-        else:
-            cur_t = min(33.5, cur_t + 0.24)
+    times = [datetime.strptime(x["created_at"], "%Y-%m-%d %H:%M:%S") for x in items]
+    soils = [x["soil_pct"] for x in items]
+    temps = [x["temp"] for x in items]
+    hums  = [x["hum"] for x in items]
 
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(11.5, 7.2), dpi=300, sharex=True)
     fig.patch.set_facecolor("#F8FAFC")
 
-    # Subplot 1: Soil moisture & Pump
+    # Subplot 1: Real Soil Moisture (%) from sensor_logs vs Hysteresis thresholds
     ax1.set_facecolor("#FFFFFF")
-    ax1.axhspan(35, 65, color="#ECFDF5", alpha=0.8, label="Vùng trễ Hysteresis (35% – 65%)")
-    ax1.axhline(35, color="#DC2626", linestyle="--", linewidth=1.4, label="Ngưỡng đất khô (soil_dry_pct = 35%)")
+    ax1.axhspan(40, 65, color="#ECFDF5", alpha=0.80, label="Vùng trễ Hysteresis hiện hành (40% – 65%)")
+    ax1.axhline(40, color="#DC2626", linestyle="--", linewidth=1.4, label="Ngưỡng đất khô (soil_dry_pct = 40%)")
     ax1.axhline(65, color="#059669", linestyle="--", linewidth=1.4, label="Ngưỡng đủ ẩm (soil_wet_pct = 65%)")
-    ax1.plot(t, soil, color="#0F766E", linewidth=2.4, marker="o", markersize=3.2, label="Độ ẩm đất đo được (%)")
-    ax1.fill_between(t, 0, [p * 100 for p in pump], color="#38BDF8", alpha=0.18, step="post", label="Trạng thái Máy bơm = ON (Relay IN1)")
-    ax1.set_ylim(20, 80)
+    ax1.plot(times, soils, color="#0F766E", linewidth=1.8, label="Độ ẩm đất thực tế — ADC1 lọc 8 mẫu (%)")
+    ax1.set_ylim(30, 88)
     ax1.set_ylabel("Độ ẩm đất (%)", fontsize=11, fontweight="bold", color="#1B365D")
-    ax1.set_title("Đáp ứng điều khiển tự động (AUTO) theo cơ chế vùng trễ Hysteresis — Chu kỳ lấy mẫu 2 giây",
-                  fontsize=13, fontweight="bold", color="#1B365D", pad=12)
+    ax1.set_title(
+        "Dữ liệu cảm biến thực tế từ bảng sensor_logs trên iot.mlem.food (500 mẫu · 10 giây/mẫu · 23/12/2026)",
+        fontsize=12.5, fontweight="bold", color="#1B365D", pad=12,
+    )
     ax1.grid(True, linestyle=":", alpha=0.6)
-    ax1.legend(loc="upper right", fontsize=8.5, ncol=2, framealpha=0.95)
+    ax1.legend(loc="lower right", fontsize=8.8, ncol=2, framealpha=0.95)
 
-    # Subplot 2: Temperature & Fan
+    # Subplot 2: Real Temperature (°C) & Air Humidity (%) from DHT11
     ax2.set_facecolor("#FFFFFF")
-    ax2.axhspan(29.0, 32.0, color="#EFF6FF", alpha=0.85, label="Vùng trễ Hysteresis (29,0°C – 32,0°C)")
-    ax2.axhline(32.0, color="#D97706", linestyle="--", linewidth=1.4, label="Ngưỡng nhiệt cao (temp_high_c = 32,0°C)")
-    ax2.axhline(29.0, color="#0284C7", linestyle="--", linewidth=1.4, label="Ngưỡng nhiệt mát (temp_low_c = 29,0°C)")
-    ax2.plot(t, temp, color="#EA580C", linewidth=2.4, marker="s", markersize=3.2, label="Nhiệt độ không khí DHT11 (°C)")
-    ax2.fill_between(t, 26, [26 + f * 9 for f in fan], color="#818CF8", alpha=0.18, step="post", label="Trạng thái Quạt tản nhiệt = ON (Relay IN2)")
-    ax2.set_ylim(27.0, 34.2)
-    ax2.set_xlabel("Thời gian thực nghiệm (giây)", fontsize=11, fontweight="bold", color="#1B365D")
-    ax2.set_ylabel("Nhiệt độ (°C)", fontsize=11, fontweight="bold", color="#1B365D")
+    ax2.axhspan(23.0, 28.0, color="#EFF6FF", alpha=0.75, label="Vùng trễ Hysteresis nhiệt độ (23,0°C – 28,0°C)")
+    ax2.axhline(28.0, color="#D97706", linestyle="--", linewidth=1.3, label="Ngưỡng nhiệt cao (temp_high_c = 28,0°C)")
+    ax2.axhline(23.0, color="#0284C7", linestyle="--", linewidth=1.3, label="Ngưỡng nhiệt mát (temp_low_c = 23,0°C)")
+    l_temp, = ax2.plot(times, temps, color="#EA580C", linewidth=2.0, label="Nhiệt độ không khí thực tế — DHT11 (°C)")
+    ax2.set_ylim(20.5, 30.0)
+    ax2.set_xlabel("Thời gian ghi nhận thực tế trên máy chủ (HH:MM — UTC+7)", fontsize=11, fontweight="bold", color="#1B365D")
+    ax2.set_ylabel("Nhiệt độ (°C)", fontsize=11, fontweight="bold", color="#C2410C")
     ax2.grid(True, linestyle=":", alpha=0.6)
-    ax2.legend(loc="upper right", fontsize=8.5, ncol=2, framealpha=0.95)
+
+    ax2_r = ax2.twinx()
+    l_hum, = ax2_r.plot(times, hums, color="#2563EB", linewidth=1.6, alpha=0.85, linestyle="-.", label="Độ ẩm không khí thực tế — DHT11 (%)")
+    ax2_r.set_ylim(55, 86)
+    ax2_r.set_ylabel("Độ ẩm không khí (%)", fontsize=11, fontweight="bold", color="#1D4ED8")
+
+    # Combined legend for ax2 + ax2_r
+    h1, lb1 = ax2.get_legend_handles_labels()
+    h2, lb2 = ax2_r.get_legend_handles_labels()
+    ax2.legend(h1 + h2, lb1 + lb2, loc="upper right", fontsize=8.4, ncol=2, framealpha=0.95)
+
+    ax2.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
+    ax2.xaxis.set_major_locator(mdates.MinuteLocator(interval=10))
 
     plt.tight_layout()
     out = os.path.join(IMG_DIR, "fig_6_1_bieu_do_thuc_nghiem_hysteresis.png")
     plt.savefig(out, dpi=300, facecolor=fig.get_facecolor())
     plt.close(fig)
-    print("Generated:", out)
+    print("Generated real sensor_logs chart:", out)
 
 
 # ==============================================================================
@@ -1046,30 +1033,19 @@ def sketch_flutter_tab2(draw, box):
     px1, py1, px2, py2 = x1 + 295, y1 + 52, x1 + 665, y2 - 22
     draw.rounded_rectangle([px1, py1, px2, py2], radius=28, fill=DARK_SLATE, outline=SLATE, width=5)
     draw.rounded_rectangle([px1 + 14, py1 + 18, px2 - 14, py1 + 70], radius=12, fill=(30, 41, 59))
-    draw.text((px1 + 28, py1 + 32), "Kết nối Gemini (Deep Link)", font=F_BODY_B, fill=(52, 211, 153))
-    # Deep link list
-    draw.rounded_rectangle([px1 + 18, py1 + 84, px2 - 18, py1 + 335], radius=10, fill=(30, 41, 59))
-    links = [
-        ("Bật máy bơm 5 giây", "https://iot.mlem.food/control?device=pump..."),
-        ("Bật quạt tản nhiệt", "https://iot.mlem.food/control?device=fan..."),
-        ("Bật đèn LED quang hợp", "https://iot.mlem.food/control?device=led..."),
-        ("Chuyển chế độ AUTO", "https://iot.mlem.food/control?mode=AUTO"),
-    ]
-    cy = py1 + 98
-    for ttl, uri in links:
-        draw.text((px1 + 30, cy), ttl, font=F_SMALL_B, fill=WHITE)
-        draw.text((px1 + 30, cy + 22), uri[:34] + "...", font=F_MONO, fill=(56, 189, 248))
-        cy += 58
+    draw.text((px1 + 28, py1 + 32), "Cấu hình hệ thống & Kiểm thử", font=F_BODY_B, fill=(52, 211, 153))
     # Threshold card
-    draw.rounded_rectangle([px1 + 18, py1 + 352, px2 - 18, py1 + 510], radius=10, fill=(30, 41, 59))
-    draw.text((px1 + 30, py1 + 366), "Ngưỡng tự động (AUTO)", font=F_SMALL_B, fill=WHITE)
-    draw.text((px1 + 30, py1 + 398), "Đất khô: 35%   |   Đủ ẩm: 65%", font=F_SMALL, fill=(203, 213, 225))
-    draw.text((px1 + 30, py1 + 424), "Nhiệt cao: 32°C | Nhiệt mát: 29°C", font=F_SMALL, fill=(203, 213, 225))
-    draw.rounded_rectangle([px1 + 30, py1 + 458, px2 - 30, py1 + 496], radius=8, fill=EMERALD)
-    draw_centered_text(draw, (px1 + 30, py1 + 458, px2 - 30, py1 + 496), "Lưu & Đồng bộ xuống ESP32", F_SMALL_B, WHITE)
+    draw.rounded_rectangle([px1 + 18, py1 + 88, px2 - 18, py1 + 295], radius=10, fill=(30, 41, 59))
+    draw.text((px1 + 30, py1 + 104), "Ngưỡng tự động (AUTO)", font=F_SMALL_B, fill=WHITE)
+    draw.text((px1 + 30, py1 + 142), "Đất khô: 35%   |   Đủ ẩm: 65%", font=F_SMALL, fill=(203, 213, 225))
+    draw.text((px1 + 30, py1 + 172), "Nhiệt cao: 32°C | Nhiệt mát: 29°C", font=F_SMALL, fill=(203, 213, 225))
+    draw.rounded_rectangle([px1 + 30, py1 + 225, px2 - 30, py1 + 268], radius=8, fill=EMERALD)
+    draw_centered_text(draw, (px1 + 30, py1 + 225, px2 - 30, py1 + 268), "Lưu & Đồng bộ xuống ESP32", F_SMALL_B, WHITE)
     # Server URL card
-    draw.rounded_rectangle([px1 + 18, py1 + 524, px2 - 18, py2 - 74], radius=10, fill=(30, 41, 59))
-    draw.text((px1 + 30, py1 + 538), "Server: https://iot.mlem.food", font=F_MONO, fill=(148, 163, 184))
+    draw.rounded_rectangle([px1 + 18, py1 + 312, px2 - 18, py1 + 438], radius=10, fill=(30, 41, 59))
+    draw.text((px1 + 30, py1 + 326), "Địa chỉ Server kết nối", font=F_SMALL_B, fill=WHITE)
+    draw.text((px1 + 30, py1 + 358), "https://iot.mlem.food", font=F_MONO, fill=(56, 189, 248))
+    draw.text((px1 + 30, py1 + 392), "Đồng bộ Google Home: Đã bật", font=F_SMALL, fill=(52, 211, 153))
     # Bottom nav
     draw.rounded_rectangle([px1 + 14, py2 - 64, px2 - 14, py2 - 16], radius=12, fill=(30, 41, 59))
     draw_centered_text(draw, (px1 + 14, py2 - 64, px1 + 185, py2 - 16), "Điều khiển", F_SMALL, (148, 163, 184))
@@ -1078,27 +1054,28 @@ def sketch_flutter_tab2(draw, box):
 
 def sketch_gemini_voice_demo(draw, box):
     x1, y1, x2, y2 = box
-    draw.text((x1 + 20, y1 + 14), "Minh họa chuỗi 2 màn hình: Kích hoạt Gemini Routine -> App thực thi lệnh", font=F_SMALL_B, fill=SLATE)
-    # Left phone: Gemini Routine
+    draw.text((x1 + 20, y1 + 14), "Minh họa chuỗi 2 màn hình: Gọi Gemini (@Google Home) -> Đồng bộ Google Home & ESP32", font=F_SMALL_B, fill=SLATE)
+    # Left phone: Gemini calling @Google Home
     p1 = (x1 + 60, y1 + 68, x1 + 430, y2 - 28)
     draw.rounded_rectangle(p1, radius=24, fill=WHITE, outline=BLUE, width=4)
-    draw_centered_text(draw, (p1[0], p1[1] + 24, p1[2], p1[1] + 64), "Google Assistant / Gemini", F_BODY_B, BLUE)
+    draw_centered_text(draw, (p1[0], p1[1] + 24, p1[2], p1[1] + 64), "Gemini (@Google Home)", F_BODY_B, BLUE)
     draw.rounded_rectangle([p1[0] + 26, p1[1] + 100, p1[2] - 26, p1[1] + 210], radius=12, fill=BLUE_BG, outline=BLUE)
-    draw_multiline_centered(draw, (p1[0] + p1[2]) // 2, p1[1] + 124, ["Khi tôi nói:", "\"Tưới cây\""], F_BODY_B, DARK_SLATE)
-    draw.rounded_rectangle([p1[0] + 26, p1[1] + 240, p1[2] - 26, p1[1] + 380], radius=12, fill=VIOLET_BG, outline=VIOLET)
-    draw_multiline_centered(draw, (p1[0] + p1[2]) // 2, p1[1] + 262, ["Gemini tự gọi open_url:", "https://iot.mlem.food/control", "?device=pump&state=on", "&duration=5"], F_SMALL_B, VIOLET)
+    draw_multiline_centered(draw, (p1[0] + p1[2]) // 2, p1[1] + 124, ["Người dùng nói:", "\"Bật đèn vườn và tưới cây\""], F_BODY_B, DARK_SLATE)
+    draw.rounded_rectangle([p1[0] + 26, p1[1] + 240, p1[2] - 26, p1[1] + 400], radius=12, fill=EMERALD_BG, outline=EMERALD)
+    draw_multiline_centered(draw, (p1[0] + p1[2]) // 2, p1[1] + 265, ["Google Home thực thi:", "EXECUTE -> iot.mlem.food", "Đã bật Đèn vườn & Máy bơm", "(tự tắt an toàn sau 5s)"], F_SMALL_B, EMERALD)
 
     draw_arrow(draw, p1[2] + 15, (p1[1] + p1[3]) // 2, x1 + 525, (p1[1] + p1[3]) // 2, EMERALD, width=5)
 
-    # Right phone: App Snackbar
+    # Right phone: Google Home / App realtime sync
     p2 = (x1 + 540, y1 + 68, x1 + 910, y2 - 28)
     draw.rounded_rectangle(p2, radius=24, fill=DARK_SLATE, outline=EMERALD, width=4)
-    draw_centered_text(draw, (p2[0], p2[1] + 24, p2[2], p2[1] + 64), "App Vườn Thông Minh", F_BODY_B, WHITE)
-    draw.rounded_rectangle([p2[0] + 24, p2[1] + 110, p2[2] - 24, p2[1] + 230], radius=12, fill=(30, 41, 59))
-    draw_multiline_centered(draw, (p2[0] + p2[2]) // 2, p2[1] + 138, ["Máy bơm nước: ON", "Chế độ: MANUAL (tự tắt sau 5s)"], F_SMALL_B, (52, 211, 153))
-    # Green Snackbar at bottom
-    draw.rounded_rectangle([p2[0] + 20, p2[3] - 110, p2[2] - 20, p2[3] - 32], radius=10, fill=EMERALD)
-    draw_multiline_centered(draw, (p2[0] + p2[2]) // 2, p2[3] - 96, ["Gemini -> Bật Máy bơm (5s)", "thành công!"], F_SMALL_B, WHITE)
+    draw_centered_text(draw, (p2[0], p2[1] + 24, p2[2], p2[1] + 64), "Google Home: SmartGarden", F_BODY_B, WHITE)
+    draw.rounded_rectangle([p2[0] + 24, p2[1] + 105, p2[2] - 24, p2[1] + 215], radius=12, fill=(30, 41, 59))
+    draw_multiline_centered(draw, (p2[0] + p2[2]) // 2, p2[1] + 132, ["Đèn vườn: Đang bật", "Máy bơm: Đang bật (5s)"], F_SMALL_B, (52, 211, 153))
+    draw.rounded_rectangle([p2[0] + 24, p2[1] + 235, p2[2] - 24, p2[1] + 345], radius=12, fill=(30, 41, 59))
+    draw_multiline_centered(draw, (p2[0] + p2[2]) // 2, p2[1] + 262, ["Quạt vườn: Tắt | AUTO: Tắt", "Cảm biến vườn: 30.1°C, 67%"], F_SMALL, (203, 213, 225))
+    draw.rounded_rectangle([p2[0] + 20, p2[3] - 105, p2[2] - 20, p2[3] - 32], radius=10, fill=EMERALD)
+    draw_multiline_centered(draw, (p2[0] + p2[2]) // 2, p2[3] - 90, ["App Flutter & ESP32 đồng bộ", "trạng thái realtime!"], F_SMALL_B, WHITE)
 
 
 def sketch_serial_and_logs(draw, box):
@@ -1208,11 +1185,10 @@ def gen_all_placeholders():
         "fig_5_3_giao_dien_app_gemini_va_cai_dat.png",
         "Hình 5.3",
         "Giao diện Ứng dụng Flutter Android — Tab Gemini & Cài đặt",
-        "Ảnh chụp màn hình danh sách Deep Link và cấu hình ngưỡng AUTO",
+        "Ảnh chụp màn hình cấu hình ngưỡng AUTO và địa chỉ Server",
         [
-            "Chuyển sang Tab 'Gemini & Cài đặt' trên ứng dụng Android và chụp màn hình (có thể chụp cuộn dài hoặc ghép 2 ảnh cạnh nhau).",
-            "Hiển thị rõ danh sách các Deep Link smartgarden://control?... kèm nút Test (Play) và nút Copy.",
-            "Thấy rõ 4 ô nhập ngưỡng tự động (Đất khô %, Đất đủ ẩm %, Nhiệt cao °C, Nhiệt mát °C), nút 'Lưu & Đồng bộ xuống ESP32' và ô địa chỉ Server."
+            "Chuyển sang Tab 'Gemini & Cài đặt' trên ứng dụng Android và chụp màn hình.",
+            "Thấy rõ 4 ô nhập ngưỡng tự động (Đất khô %, Đất đủ ẩm %, Nhiệt cao °C, Nhiệt mát °C), nút 'Lưu & Đồng bộ xuống ESP32' và ô địa chỉ Server https://iot.mlem.food."
         ],
         sketch_flutter_tab2
     )
@@ -1220,11 +1196,11 @@ def gen_all_placeholders():
     draw_placeholder_frame(
         "fig_5_4_demo_dieu_khien_giong_noi_gemini.png",
         "Hình 5.4",
-        "Minh họa điều khiển bằng giọng nói qua Gemini Routine",
-        "Ảnh ghép quá trình thiết lập Routine & phản hồi thực thi trên App",
+        "Minh họa điều khiển giọng nói qua Gemini & Google Home",
+        "Ảnh ghép lệnh giọng nói trên Gemini (@Google Home) & 5 thiết bị trong Google Home",
         [
-            "Bên trái: Ảnh chụp màn hình cấu hình Routine trên Google Assistant / Gemini (When I say: 'Tưới cây' -> Action: smartgarden://control?device=pump&state=on&duration=5).",
-            "Bên phải: Ảnh chụp màn hình ứng dụng Vườn Thông Minh vừa được mở ra kèm thanh SnackBar màu xanh 'Gemini → Bật Máy bơm (5s) thành công!'."
+            "Bên trái: Ảnh chụp màn hình Gemini thực thi lệnh tiếng Việt qua Extension Google Home (ví dụ: 'Bật đèn vườn' hoặc 'Tưới cây').",
+            "Bên phải: Ảnh chụp màn hình ứng dụng Google Home (nhà SmartGarden — 5 thiết bị [test] Vuon Thong Minh) hoặc App Flutter nhảy công tắc realtime."
         ],
         sketch_gemini_voice_demo
     )
@@ -1237,7 +1213,7 @@ def gen_all_placeholders():
         [
             "Chụp cửa sổ Arduino Serial Monitor (tốc độ 115200 baud) khi ESP32 kết nối thành công Wi-Fi và WebSocket tới iot.mlem.food.",
             "Hiển thị rõ các dòng log: IP cục bộ của ESP32, '[WS] Da ket noi toi Server Smart Garden!', nhận gói config/command từ Server và gửi phản hồi ACK.",
-            "Có thể đính kèm thêm phần Nhật ký lệnh trên Web Dashboard để đối chiếu nguồn lệnh (web / mobile_app / gemini_deeplink / server_timer)."
+            "Có thể đính kèm thêm phần Nhật ký lệnh trên Web Dashboard để đối chiếu nguồn lệnh (web / mobile_app / google_home_gemini / server_timer)."
         ],
         sketch_serial_and_logs
     )

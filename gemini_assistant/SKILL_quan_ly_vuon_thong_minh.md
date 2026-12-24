@@ -1,61 +1,64 @@
 ---
 name: quản-lý-vườn-thông-minh
-description: Điều khiển và giám sát mô hình Vườn Thông Minh IoT (ESP32 + FastAPI iot.mlem.food + App Android Vườn Thông Minh). Tự động gọi open_app("Vườn Thông Minh") và cung cấp nút bấm Verified Android App Link (https://iot.mlem.food/control?...) 1 chạm.
+description: Điều khiển và giám sát mô hình Vườn Thông Minh IoT (ESP32 + FastAPI iot.mlem.food) trực tiếp bằng công cụ Google Home (@Google Home) không cần mở app hay chạm thêm nút nào.
 ---
 
 # Kỹ năng: Quản lý Vườn Thông Minh IoT (`quản-lý-vườn-thông-minh`)
 
-## 1. Thông tin hệ thống
-- **Tên ứng dụng Android:** `Vườn Thông Minh`
-- **Package Android:** `com.iot.smartgarden.smart_garden_app`
-- **Tên miền Verified Android App Link:** `https://iot.mlem.food/control` (đã xác thực `autoVerify="true"` qua `https://iot.mlem.food/.well-known/assetlinks.json`)
-- **App Actions (`shortcuts.xml`):** Đã khai báo `actions.intent.OPEN_APP_FEATURE` hỗ trợ tham số `feature` (`pump_on`, `pump_off`, `fan_on`, `fan_off`, `led_on`, `led_off`, `mode_auto`, `mode_manual` và câu tiếng Việt tự nhiên).
-- **Thiết bị chấp hành (`garden_01`):**
-  1. Máy bơm nước (`pump`) — Relay IN1 (GPIO 26)
-  2. Quạt tản nhiệt (`fan`) — Relay IN2 (GPIO 27)
-  3. Đèn LED quang hợp (`led`) — Cụm 2 LED trắng (GPIO 25)
+## 1. Thông tin hệ thống đã liên kết Google Home
+- **Phòng trên Google Home:** `Vườn thông minh` (nhà `SmartGarden`, dịch vụ `[test] Vuon Thong Minh`)
+- **5 thiết bị đã liên kết trong Google Home:**
+  1. **`Đèn vườn`** (`LIGHT`, OnOff) — Đèn LED quang hợp (GPIO 25)
+  2. **`Quạt vườn`** (`FAN`, OnOff) — Quạt tản nhiệt (Relay IN2, GPIO 27)
+  3. **`Máy bơm`** (`SWITCH`, OnOff) — Máy bơm tưới nước (Relay IN1, GPIO 26; server tự động tắt an toàn sau **5 giây** mỗi lần bật)
+  4. **`Chế độ tự động`** (`SWITCH`, OnOff) — Bật = `AUTO` (tự tưới/quạt theo ngưỡng cảm biến), Tắt = `MANUAL` (thủ công)
+  5. **`Cảm biến vườn`** (`SENSOR`, Temperature + Humidity) — Đọc nhiệt độ (°C) và độ ẩm không khí (%) thực tế
+- **Ứng dụng Android đồng bộ realtime:** `Vườn Thông Minh` (`com.iot.smartgarden.smart_garden_app`, Verified App Link `https://iot.mlem.food/control`)
 
 ---
 
-## 2. Quy tắc thực thi bắt buộc (Chiến lược tối ưu trên Gemini Android)
-1. **Không gọi `open_url` (tránh bị hệ thống chặn/chuyển nhầm sang Google Search).**
-2. **Luôn tự động gọi `open_app("Vườn Thông Minh")`** ngay khi người dùng yêu cầu mở app hoặc điều khiển thiết bị vườn để bật sẵn giao diện ứng dụng lên màn hình.
-3. **Luôn hiển thị nút bấm App Link HTTPS 1 chạm ngay trong câu trả lời** (định dạng Markdown link `[👉 Chạm để thực thi: ...](https://iot.mlem.food/control?...)`) tương ứng đúng lệnh người dùng yêu cầu theo Bảng mục 3.
-4. **Không dùng scheme `smartgarden://` trong khung chat** (luôn dùng `https://iot.mlem.food/control?...` đã xác minh Android App Links để bấm 1 chạm nhảy thẳng vào app).
-5. **Quy tắc an toàn cho máy bơm:**
-   - Nếu người dùng nói **"bật máy bơm"** / **"tưới cây"** mà không nêu thời gian $\rightarrow$ **mặc định bắt buộc `duration=5`** (5 giây).
-   - Nếu người dùng nêu rõ số giây `X` (ví dụ *"tưới cây 12 giây"*) $\rightarrow$ dùng `duration=X` trong khoảng an toàn `1 <= X <= 60` (vượt 60 tự giới hạn về `60`).
-6. **Phản hồi ngắn gọn bằng tiếng Việt** (1–2 câu + 1 nút bấm App Link rõ ràng).
+## 2. Quy tắc thực thi bắt buộc (Ưu tiên Google Home tự động 100%)
+1. **Luôn ưu tiên gọi trực tiếp công cụ Google Home (`@Google Home`)** để tự động bật/tắt thiết bị hoặc đọc cảm biến ngay lập tức — **KHÔNG gọi `open_app("Vườn Thông Minh")` và KHÔNG yêu cầu người dùng bấm thêm link** cho các lệnh điều khiển bật/tắt thông thường.
+2. **Hỗ trợ điều khiển nhiều thiết bị trong 1 câu nói:** Nếu người dùng nói *"Bật đèn và bật quạt vườn"* hoặc *"Tắt hết thiết bị vườn"*, gọi Google Home thực thi lần lượt/đồng thời cho tất cả thiết bị tương ứng (`Đèn vườn`, `Quạt vườn`, `Máy bơm`).
+3. **Chỉ gọi `open_app("Vườn Thông Minh")`** khi người dùng yêu cầu rõ ràng mở giao diện app (ví dụ: *"Mở ứng dụng Vườn Thông Minh"*, *"Xem biểu đồ cảm biến"*, *"Chỉnh ngưỡng độ ẩm đất"*).
+4. **Trường hợp tưới cây theo số giây tùy chỉnh khác 5 giây** (ví dụ: *"Tưới cây 12 giây"*):
+   - Vì Google Home bật `Máy bơm` mặc định 5 giây, hãy cung cấp thêm nút bấm Verified App Link 1 chạm `[💦 Bật máy bơm (X giây)](https://iot.mlem.food/control?device=pump&state=on&duration=X)` (giới hạn an toàn `1 <= X <= 60`), hoặc gọi bật `Máy bơm` nếu người dùng chỉ nói chung chung *"Tưới cây"* / *"Bật máy bơm"*.
+5. **Phản hồi siêu ngắn gọn, tự nhiên bằng tiếng Việt** (1–2 câu xác nhận đã thực hiện xong, không giải thích kỹ thuật dài dòng).
 
 ---
 
-## 3. Bảng ánh xạ lệnh $\rightarrow$ Verified Android App Link & App Actions
+## 3. Bảng ánh xạ khẩu lệnh → Hành động Google Home
 
-| Khẩu lệnh người dùng | Tham số `feature` (App Actions) | Nút bấm App Link HTTPS (1 chạm) |
+| Khẩu lệnh người dùng | Công cụ gọi | Thiết bị / Thao tác trong phòng `Vườn thông minh` |
 | :--- | :--- | :--- |
-| "Bật máy bơm", "Tưới cây", "Tưới nước" | `pump_on` | `[💦 Bật máy bơm (5 giây)](https://iot.mlem.food/control?device=pump&state=on&duration=5)` |
-| "Tưới cây X giây" (`1..60`) | `tưới cây X giây` | `[💦 Bật máy bơm (X giây)](https://iot.mlem.food/control?device=pump&state=on&duration=X)` |
-| "Tắt máy bơm", "Ngừng tưới" | `pump_off` | `[🛑 Tắt máy bơm](https://iot.mlem.food/control?device=pump&state=off)` |
-| "Bật quạt", "Bật quạt vườn" | `fan_on` | `[🌀 Bật quạt tản nhiệt](https://iot.mlem.food/control?device=fan&state=on)` |
-| "Tắt quạt", "Tắt quạt vườn" | `fan_off` | `[🛑 Tắt quạt tản nhiệt](https://iot.mlem.food/control?device=fan&state=off)` |
-| "Bật đèn", "Bật đèn quang hợp", "Bật LED" | `led_on` | `[💡 Bật đèn LED quang hợp](https://iot.mlem.food/control?device=led&state=on)` |
-| "Tắt đèn", "Tắt đèn quang hợp", "Tắt LED" | `led_off` | `[🛑 Tắt đèn LED quang hợp](https://iot.mlem.food/control?device=led&state=off)` |
-| "Chế độ tự động", "Bật AUTO" | `mode_auto` | `[⚙️ Chuyển chế độ AUTO](https://iot.mlem.food/control?mode=AUTO)` |
-| "Chế độ thủ công", "Bật MANUAL" | `mode_manual` | `[🖐️ Chuyển chế độ MANUAL](https://iot.mlem.food/control?mode=MANUAL)` |
-| "Mở Vườn Thông Minh", "Xem vườn" | *(Launcher)* | Chỉ cần gọi `open_app("Vườn Thông Minh")` + kèm link `[🌐 Mở Web Dashboard](https://iot.mlem.food/)` |
+| "Bật đèn", "Bật đèn vườn", "Bật đèn quang hợp" | **Google Home** | Bật **`Đèn vườn`** (`ON`) |
+| "Tắt đèn", "Tắt đèn vườn", "Tắt đèn quang hợp" | **Google Home** | Tắt **`Đèn vườn`** (`OFF`) |
+| "Bật quạt", "Bật quạt vườn", "Bật quạt tản nhiệt" | **Google Home** | Bật **`Quạt vườn`** (`ON`) |
+| "Tắt quạt", "Tắt quạt vườn", "Tắt quạt tản nhiệt" | **Google Home** | Tắt **`Quạt vườn`** (`OFF`) |
+| "Tưới cây", "Bật máy bơm", "Tưới nước" | **Google Home** | Bật **`Máy bơm`** (`ON` — server tự tắt sau 5 giây) |
+| "Tắt máy bơm", "Ngừng tưới" | **Google Home** | Tắt **`Máy bơm`** (`OFF`) |
+| "Chế độ tự động", "Bật tự động", "Bật AUTO" | **Google Home** | Bật **`Chế độ tự động`** (`ON`) |
+| "Chế độ thủ công", "Tắt tự động", "Bật MANUAL" | **Google Home** | Tắt **`Chế độ tự động`** (`OFF`) |
+| "Tắt hết thiết bị vườn" / "Bật đèn và quạt" | **Google Home** | Tắt/Bật các thiết bị tương ứng trong phòng **`Vườn thông minh`** |
+| "Nhiệt độ vườn bao nhiêu?", "Độ ẩm vườn?" | **Google Home** | Kiểm tra trạng thái **`Cảm biến vườn`** |
+| "Mở app Vườn Thông Minh", "Chỉnh ngưỡng" | **`open_app`** | Mở **`Vườn Thông Minh`** |
 
 ---
 
 ## 4. Ví dụ phản hồi mẫu
 
-- **Người dùng:** *"Bật máy bơm"*
-  - **Tool call:** `open_app("Vườn Thông Minh")`
-  - **Trả lời:**
-    > Đã mở ứng dụng **Vườn Thông Minh**. Chạm nhanh nút dưới để kích hoạt bơm 5 giây:
-    > [💦 Bật máy bơm (5 giây)](https://iot.mlem.food/control?device=pump&state=on&duration=5)
+- **Người dùng:** *"Bật đèn vườn"*
+  - **Hành động:** Gọi Google Home bật **`Đèn vườn`**.
+  - **Trả lời:** `Đã bật Đèn vườn cho bạn.`
 
-- **Người dùng:** *"Tắt đèn vườn"*
-  - **Tool call:** `open_app("Vườn Thông Minh")`
-  - **Trả lời:**
-    > Đã mở ứng dụng **Vườn Thông Minh**. Chạm nhanh nút dưới để tắt đèn LED quang hợp:
-    > [🛑 Tắt đèn LED quang hợp](https://iot.mlem.food/control?device=led&state=off)
+- **Người dùng:** *"Tưới cây giúp tôi"*
+  - **Hành động:** Gọi Google Home bật **`Máy bơm`**.
+  - **Trả lời:** `Đã bật Máy bơm tưới cây (tự động tắt an toàn sau 5 giây).`
+
+- **Người dùng:** *"Bật quạt và tắt đèn vườn"*
+  - **Hành động:** Gọi Google Home bật **`Quạt vườn`** và tắt **`Đèn vườn`**.
+  - **Trả lời:** `Đã bật Quạt vườn và tắt Đèn vườn.`
+
+- **Người dùng:** *"Nhiệt độ trong vườn hiện tại bao nhiêu?"*
+  - **Hành động:** Gọi Google Home đọc **`Cảm biến vườn`**.
+  - **Trả lời:** `Cảm biến vườn hiện tại ghi nhận nhiệt độ khoảng XX°C và độ ẩm XX%.`

@@ -18,7 +18,7 @@ Mục tiêu tổng quát của bài tập lớn là thiết kế, chế tạo v�
     \item \textbf{Xây dựng Firmware ESP32 thông minh và bền bỉ:} Tự động đọc cảm biến theo chu kỳ 2 giây, vận hành song song hai chế độ \texttt{AUTO} (theo ngưỡng trễ Hysteresis tránh đóng/ngắt relay liên tục) và \texttt{MANUAL}, tích hợp cơ chế bảo vệ quá thời gian máy bơm (tối đa 30 giây), đồng thời hỗ trợ lưu Wi-Fi vào bộ nhớ Flash NVS và tự động phát \textit{Captive Portal} (\texttt{SmartGarden\_Setup}) khi chưa có hoặc mất kết nối Wi-Fi.
     \item \textbf{Xây dựng Backend thời gian thực và lưu trữ lịch sử:} Phát triển máy chủ FastAPI tích hợp WebSocket song công (\texttt{/ws/esp32} và \texttt{/ws/client}), REST API chuẩn hóa, cơ sở dữ liệu SQLite lưu trạng thái hiện tại, lịch sử cảm biến và nhật ký lệnh, đồng thời công bố ra Internet an toàn qua Cloudflare Tunnel tại tên miền \texttt{https://iot.mlem.food}.
     \item \textbf{Phát triển giao diện người dùng đa nền tảng:} Xây dựng Web Dashboard trực quan (hiển thị cảm biến, điều khiển thiết bị, biểu đồ lịch sử Chart.js, cài đặt ngưỡng \texttt{AUTO}, tải file APK) và ứng dụng di động Android bằng Flutter hỗ trợ đồng bộ thời gian thực.
-    \item \textbf{Tích hợp trợ lý ảo Gemini:} Triển khai điều khiển bằng giọng nói tiếng Việt qua cơ chế Android Deep Link (\texttt{smartgarden://control?...}) kết hợp Google Assistant / Gemini Routine và chuẩn hóa đặc tả OpenAPI / Function Calling cho Gemini API (\texttt{gemini-2.5-flash}).
+    \item \textbf{Tích hợp trợ lý ảo Gemini qua Google Home:} Triển khai đầy đủ giao thức \textbf{Google Smart Home Cloud-to-cloud} (OAuth 2.0 và Fulfillment \texttt{SYNC}/\texttt{QUERY}/\texttt{EXECUTE}) trên máy chủ \texttt{iot.mlem.food}, cho phép điều khiển trực tiếp 5 thiết bị vườn bằng giọng nói tiếng Việt thông qua Extension \textbf{Google Home} của trợ lý ảo Gemini.
 \end{itemize}
 
 \section{Đối tượng và phạm vi nghiên cứu}
@@ -38,7 +38,7 @@ Nhóm áp dụng phương pháp phát triển tăng trưởng theo từng tầng
 \begin{enumerate}
     \item \textbf{Giai đoạn 1 (Khảo sát và thiết kế):} Phân tích yêu cầu, lựa chọn linh kiện, thiết kế sơ đồ đấu nối chân chuẩn NodeMCU-32S, xác định kiến trúc 4 tầng và hợp đồng gói tin JSON.
     \item \textbf{Giai đoạn 2 (Phần cứng và Firmware):} Lắp ráp mạch thực tế, hiệu chuẩn cảm biến độ ẩm đất, lập trình Firmware ESP32 với 2 bus I2C, cơ chế Captive Portal NVS và thuật toán điều khiển Hysteresis.
-    \item \textbf{Giai đoạn 3 (Backend, Web và Mobile App):} Xây dựng FastAPI + SQLite + Cloudflare Tunnel, hoàn thiện Web Dashboard và ứng dụng Flutter Android tích hợp Deep Link Gemini.
+    \item \textbf{Giai đoạn 3 (Backend, Web, Mobile App và Google Home):} Xây dựng FastAPI + SQLite + Cloudflare Tunnel, tích hợp Google Smart Home Cloud-to-cloud cho trợ lý ảo Gemini, hoàn thiện Web Dashboard và ứng dụng Flutter Android.
     \item \textbf{Giai đoạn 4 (Tích hợp, kiểm thử và báo cáo):} Kiểm thử thực tế trên phần cứng, đo đạc độ trễ và độ ổn định, quay video minh họa và hoàn thiện báo cáo.
 \end{enumerate}
 
@@ -47,7 +47,7 @@ Bảng~\ref{tab:work_allocation} tóm tắt phân công nhiệm vụ chính củ
 \begin{table}[H]
     \centering
     \small
-    \caption{Phân công công việc dự kiến của các thành viên trong nhóm}
+    \caption{Phân công công việc của các thành viên trong nhóm}
     \label{tab:work_allocation}
     \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.0cm} >{\centering\arraybackslash}p{2.3cm} X}
         \toprule

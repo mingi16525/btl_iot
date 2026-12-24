@@ -14,6 +14,10 @@ mobile_app/.flutter-plugins-dependencies
 mobile_app/android/.gradle/
 mobile_app/android/local.properties
 *.apk
+*.aab
+*.jks
+*.keystore
+mobile_app/android/key.properties
 share/
 
 # Arduino / OS / IDE
@@ -21,3 +25,7 @@ share/
 Thumbs.db
 .vscode/
 .idea/
+
+# Large demo videos & reference slide template
+IoT_Video/*.mp4
+Slide BigData (1).pptx

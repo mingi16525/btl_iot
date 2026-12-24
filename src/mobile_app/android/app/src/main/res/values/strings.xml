@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_pump_on">Tưới cây 5 giây</string>
+    <string name="shortcut_pump_on_long">Bật máy bơm tưới cây 5 giây</string>
+    <string name="shortcut_pump_off">Tắt máy bơm</string>
+    <string name="shortcut_pump_off_long">Tắt máy bơm tưới cây</string>
+    <string name="shortcut_fan_on">Bật quạt vườn</string>
+    <string name="shortcut_fan_on_long">Bật quạt tản nhiệt vườn</string>
+    <string name="shortcut_fan_off">Tắt quạt vườn</string>
+    <string name="shortcut_fan_off_long">Tắt quạt tản nhiệt vườn</string>
+    <string name="shortcut_led_on">Bật đèn vườn</string>
+    <string name="shortcut_led_on_long">Bật đèn LED quang hợp</string>
+    <string name="shortcut_led_off">Tắt đèn vườn</string>
+    <string name="shortcut_led_off_long">Tắt đèn LED quang hợp</string>
+    <string name="shortcut_mode_auto">Chế độ tự động</string>
+    <string name="shortcut_mode_auto_long">Chuyển vườn sang chế độ tự động</string>
+    <string name="shortcut_mode_manual">Chế độ thủ công</string>
+    <string name="shortcut_mode_manual_long">Chuyển vườn sang chế độ thủ công</string>
+</resources>

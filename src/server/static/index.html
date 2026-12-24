@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vườn Thông Minh IoT — iot.mlem.food</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    body { background: #0f172a; color: #e2e8f0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; }
+    .toggle-btn { transition: all 0.2s ease; }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-6">
+  <div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- HEADER -->
+    <header class="card p-4 md:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold text-emerald-400 flex items-center gap-2">
+          🌿 Vườn Thông Minh IoT
+        </h1>
+        <p class="text-xs text-slate-400 mt-1">
+          ESP32 • DHT11 • Cảm biến ẩm đất • 2 LCD I2C • Bơm • Quạt • Cụm 2 LED quang hợp
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="/download/apk"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">
+          📲 Tải App Android (.apk)
+        </a>
+        <span id="badge-ws" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-700 text-slate-300">
+          Server: Đang kết nối...
+        </span>
+        <span id="badge-esp" class="px-3 py-1 rounded-full text-xs font-semibold bg-rose-900/60 text-rose-300">
+          ESP32: OFFLINE
+        </span>
+        <div class="flex bg-slate-800 rounded-lg p-1 border border-slate-700">
+          <button id="btn-mode-auto" onclick="setMode('AUTO')"
+            class="px-3 py-1 rounded text-xs font-bold transition">AUTO</button>
+          <button id="btn-mode-manual" onclick="setMode('MANUAL')"
+            class="px-3 py-1 rounded text-xs font-bold transition">MANUAL</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- SENSOR CARDS -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <!-- Nhiệt độ -->
+      <div class="card p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-sm text-slate-400">Nhiệt độ không khí (DHT11)</span>
+          <span class="text-2xl">🌡️</span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span id="val-temp" class="text-4xl font-bold text-amber-400">--</span>
+          <span class="text-lg text-slate-400">°C</span>
+        </div>
+        <p id="lbl-temp-status" class="text-xs text-slate-400 mt-2">Đang chờ dữ liệu...</p>
+      </div>
+
+      <!-- Độ ẩm không khí -->
+      <div class="card p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-sm text-slate-400">Độ ẩm không khí (DHT11)</span>
+          <span class="text-2xl">💧</span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span id="val-hum" class="text-4xl font-bold text-sky-400">--</span>
+          <span class="text-lg text-slate-400">%</span>
+        </div>
+        <p id="lbl-last-seen" class="text-xs text-slate-400 mt-2">Cập nhật: --</p>
+      </div>
+
+      <!-- Độ ẩm đất -->
+      <div class="card p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-sm text-slate-400">Độ ẩm đất (ADC1 GPIO34)</span>
+          <span class="text-2xl">🌱</span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
+          <span id="val-soil" class="text-4xl font-bold text-emerald-400">--</span>
+          <span class="text-lg text-slate-400">%</span>
+        </div>
+        <div class="w-full bg-slate-700 h-2 rounded-full mt-3 overflow-hidden">
+          <div id="bar-soil" class="bg-emerald-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <p id="lbl-soil-status" class="text-xs text-slate-400 mt-1">Trạng thái: --</p>
+      </div>
+    </section>
+
+    <!-- DEVICE CONTROLS -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <!-- Máy bơm -->
+      <div class="card p-5 flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-semibold text-base text-slate-100">💦 Máy bơm nước</h2>
+            <p class="text-xs text-slate-400">Relay Kênh 1 (GPIO 26)</p>
+          </div>
+          <span id="state-pump" class="px-2.5 py-1 rounded text-xs font-bold bg-slate-700 text-slate-300">OFF</span>
+        </div>
+        <div class="flex gap-2">
+          <button id="btn-pump" onclick="toggleDevice('pump')"
+            class="toggle-btn flex-1 py-2 rounded-lg font-semibold text-sm bg-emerald-600 hover:bg-emerald-500 text-white">
+            Bật Bơm
+          </button>
+          <button onclick="pulsePump(5)"
+            class="toggle-btn px-3 py-2 rounded-lg font-semibold text-xs bg-sky-700 hover:bg-sky-600 text-white">
+            Tưới 5s
+          </button>
+        </div>
+      </div>
+
+      <!-- Quạt tản nhiệt -->
+      <div class="card p-5 flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-semibold text-base text-slate-100">🌀 Quạt tản nhiệt</h2>
+            <p class="text-xs text-slate-400">Relay Kênh 2 (GPIO 27)</p>
+          </div>
+          <span id="state-fan" class="px-2.5 py-1 rounded text-xs font-bold bg-slate-700 text-slate-300">OFF</span>
+        </div>
+        <button id="btn-fan" onclick="toggleDevice('fan')"
+          class="toggle-btn w-full py-2 rounded-lg font-semibold text-sm bg-emerald-600 hover:bg-emerald-500 text-white">
+          Bật Quạt
+        </button>
+      </div>
+
+      <!-- Cụm 2 Đèn LED quang hợp -->
+      <div class="card p-5 flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-semibold text-base text-slate-100">💡 Đèn LED quang hợp (x2)</h2>
+            <p class="text-xs text-slate-400">Cắm chung GPIO 25 (2x 220Ω)</p>
+          </div>
+          <span id="state-led" class="px-2.5 py-1 rounded text-xs font-bold bg-slate-700 text-slate-300">OFF</span>
+        </div>
+        <button id="btn-led" onclick="toggleDevice('led')"
+          class="toggle-btn w-full py-2 rounded-lg font-semibold text-sm bg-emerald-600 hover:bg-emerald-500 text-white">
+          Bật Đèn LED
+        </button>
+      </div>
+    </section>
+
+    <!-- CHART + THRESHOLDS -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <!-- Biểu đồ lịch sử -->
+      <div class="card p-5 lg:col-span-2">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-semibold text-slate-100">📈 Biểu đồ cảm biến thời gian thực</h2>
+          <button onclick="loadHistory()" class="text-xs text-sky-400 hover:underline">Làm mới</button>
+        </div>
+        <div class="h-64">
+          <canvas id="sensorChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Cấu hình ngưỡng tự động -->
+      <div class="card p-5 flex flex-col justify-between">
+        <div>
+          <h2 class="font-semibold text-slate-100 mb-3">⚙️ Ngưỡng tự động (AUTO)</h2>
+          <div class="space-y-3 text-sm">
+            <div>
+              <label class="text-xs text-slate-400">Độ ẩm đất khô → Bật bơm (%)</label>
+              <input id="inp-soil-dry" type="number" min="5" max="95" value="35"
+                class="w-full mt-1 px-3 py-1.5 rounded bg-slate-800 border border-slate-600 text-white" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-400">Độ ẩm đất đủ → Tắt bơm (%)</label>
+              <input id="inp-soil-wet" type="number" min="10" max="100" value="65"
+                class="w-full mt-1 px-3 py-1.5 rounded bg-slate-800 border border-slate-600 text-white" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-400">Nhiệt độ cao → Bật quạt (°C)</label>
+              <input id="inp-temp-high" type="number" step="0.5" min="15" max="60" value="32"
+                class="w-full mt-1 px-3 py-1.5 rounded bg-slate-800 border border-slate-600 text-white" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-400">Nhiệt độ mát → Tắt quạt (°C)</label>
+              <input id="inp-temp-low" type="number" step="0.5" min="10" max="55" value="29"
+                class="w-full mt-1 px-3 py-1.5 rounded bg-slate-800 border border-slate-600 text-white" />
+            </div>
+          </div>
+        </div>
+        <button onclick="saveConfig()"
+          class="mt-4 w-full py-2 rounded-lg font-semibold text-sm bg-indigo-600 hover:bg-indigo-500 text-white">
+          Lưu &amp; Đồng bộ xuống ESP32
+        </button>
+      </div>
+    </section>
+
+    <!-- COMMAND LOGS -->
+    <section class="card p-5">
+      <h2 class="font-semibold text-slate-100 mb-3">📝 Nhật ký điều khiển gần nhất</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="text-slate-400 border-b border-slate-700">
+            <tr>
+              <th class="py-2 pr-3">Thời gian</th>
+              <th class="py-2 pr-3">Nguồn</th>
+              <th class="py-2 pr-3">Hành động</th>
+              <th class="py-2 pr-3">Nội dung</th>
+              <th class="py-2">Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody id="logs-body" class="divide-y divide-slate-800 text-slate-300">
+            <tr><td colspan="5" class="py-3 text-slate-500">Chưa có lệnh điều khiển nào.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    let currentState = {
+      relays: { pump: false, fan: false, led: false },
+      mode: "AUTO",
+      thresholds: { soil_dry_pct: 35, soil_wet_pct: 65, temp_high_c: 32, temp_low_c: 29 }
+    };
+    let chart = null;
+    let ws = null;
+    let configLoaded = false;
+
+    function initChart() {
+      const ctx = document.getElementById("sensorChart").getContext("2d");
+      chart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: [],
+          datasets: [
+            { label: "Nhiệt độ (°C)", data: [], borderColor: "#fbbf24", tension: 0.3, borderWidth: 2, pointRadius: 1 },
+            { label: "Độ ẩm KK (%)", data: [], borderColor: "#38bdf8", tension: 0.3, borderWidth: 2, pointRadius: 1 },
+            { label: "Độ ẩm đất (%)", data: [], borderColor: "#34d399", tension: 0.3, borderWidth: 2, pointRadius: 1 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { ticks: { color: "#94a3b8", maxTicksLimit: 8 }, grid: { color: "#334155" } },
+            y: { ticks: { color: "#94a3b8" }, grid: { color: "#334155" }, min: 0, max: 100 }
+          },
+          plugins: { legend: { labels: { color: "#e2e8f0" } } }
+        }
+      });
+    }
+
+    function renderState(s) {
+      currentState = s;
+
+      // ESP32 badge
+      const espBadge = document.getElementById("badge-esp");
+      if (s.online) {
+        espBadge.textContent = "ESP32: ONLINE";
+        espBadge.className = "px-3 py-1 rounded-full text-xs font-semibold bg-emerald-900/70 text-emerald-300";
+      } else {
+        espBadge.textContent = "ESP32: OFFLINE";
+        espBadge.className = "px-3 py-1 rounded-full text-xs font-semibold bg-rose-900/60 text-rose-300";
+      }
+
+      // Mode buttons
+      const bAuto = document.getElementById("btn-mode-auto");
+      const bMan = document.getElementById("btn-mode-manual");
+      if (s.mode === "AUTO") {
+        bAuto.className = "px-3 py-1 rounded text-xs font-bold bg-emerald-600 text-white";
+        bMan.className = "px-3 py-1 rounded text-xs font-bold text-slate-400 hover:text-white";
+      } else {
+        bAuto.className = "px-3 py-1 rounded text-xs font-bold text-slate-400 hover:text-white";
+        bMan.className = "px-3 py-1 rounded text-xs font-bold bg-amber-600 text-white";
+      }
+
+      // Sensors
+      document.getElementById("val-temp").textContent = Number(s.temp).toFixed(1);
+      document.getElementById("val-hum").textContent = Number(s.hum).toFixed(1);
+      document.getElementById("val-soil").textContent = s.soil_pct;
+      document.getElementById("bar-soil").style.width = `${Math.min(100, Math.max(0, s.soil_pct))}%`;
+      document.getElementById("lbl-last-seen").textContent = `Cập nhật: ${s.last_seen || "--"}`;
+
+      const tempLbl = document.getElementById("lbl-temp-status");
+      tempLbl.textContent = s.temp >= s.thresholds.temp_high_c ? "⚠️ Nhiệt độ cao (Cần làm mát)" : "✅ Nhiệt độ bình thường";
+
+      const soilLbl = document.getElementById("lbl-soil-status");
+      if (s.soil_pct < s.thresholds.soil_dry_pct) soilLbl.textContent = "⚠️ Đất khô (Cần tưới nước)";
+      else if (s.soil_pct > s.thresholds.soil_wet_pct) soilLbl.textContent = "💧 Đất ẩm nhiều";
+      else soilLbl.textContent = "✅ Độ ẩm đất tối ưu";
+
+      // Devices
+      updateDeviceCard("pump", s.relays.pump, "Bật Bơm", "Tắt Bơm");
+      updateDeviceCard("fan", s.relays.fan, "Bật Quạt", "Tắt Quạt");
+      updateDeviceCard("led", s.relays.led, "Bật Đèn LED", "Tắt Đèn LED");
+
+      // Load thresholds into inputs once
+      if (!configLoaded && s.thresholds) {
+        document.getElementById("inp-soil-dry").value = s.thresholds.soil_dry_pct;
+        document.getElementById("inp-soil-wet").value = s.thresholds.soil_wet_pct;
+        document.getElementById("inp-temp-high").value = s.thresholds.temp_high_c;
+        document.getElementById("inp-temp-low").value = s.thresholds.temp_low_c;
+        configLoaded = true;
+      }
+    }
+
+    function updateDeviceCard(key, isOn, textOff, textOn) {
+      const badge = document.getElementById(`state-${key}`);
+      const btn = document.getElementById(`btn-${key}`);
+      if (isOn) {
+        badge.textContent = "ON";
+        badge.className = "px-2.5 py-1 rounded text-xs font-bold bg-emerald-600 text-white";
+        btn.textContent = textOn;
+        btn.className = "toggle-btn flex-1 w-full py-2 rounded-lg font-semibold text-sm bg-rose-600 hover:bg-rose-500 text-white";
+      } else {
+        badge.textContent = "OFF";
+        badge.className = "px-2.5 py-1 rounded text-xs font-bold bg-slate-700 text-slate-300";
+        btn.textContent = textOff;
+        btn.className = "toggle-btn flex-1 w-full py-2 rounded-lg font-semibold text-sm bg-emerald-600 hover:bg-emerald-500 text-white";
+      }
+    }
+
+    function renderLogs(logs) {
+      const tbody = document.getElementById("logs-body");
+      if (!logs || logs.length === 0) return;
+      tbody.innerHTML = logs.map(l => `
+        <tr>
+          <td class="py-2 pr-3 text-slate-400">${l.created_at}</td>
+          <td class="py-2 pr-3"><span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700">${l.source}</span></td>
+          <td class="py-2 pr-3 font-medium">${l.action}</td>
+          <td class="py-2 pr-3 font-mono text-sky-300">${JSON.stringify(l.payload)}</td>
+          <td class="py-2 text-emerald-400">${l.status}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function toggleDevice(device) {
+      const nextVal = !currentState.relays[device];
+      await fetch("/api/control", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ [device]: nextVal, source: "web" })
+      });
+    }
+
+    async function pulsePump(sec) {
+      await fetch("/api/control", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pump: true, duration_s: sec, source: "web" })
+      });
+    }
+
+    async function setMode(mode) {
+      await fetch("/api/control", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode, source: "web" })
+      });
+    }
+
+    async function saveConfig() {
+      const body = {
+        soil_dry_pct: parseInt(document.getElementById("inp-soil-dry").value, 10),
+        soil_wet_pct: parseInt(document.getElementById("inp-soil-wet").value, 10),
+        temp_high_c: parseFloat(document.getElementById("inp-temp-high").value),
+        temp_low_c: parseFloat(document.getElementById("inp-temp-low").value),
+        source: "web"
+      };
+      const res = await fetch("/api/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (res.ok) alert("Đã lưu cấu hình và đồng bộ xuống ESP32!");
+    }
+
+    async function loadHistory() {
+      const res = await fetch("/api/history?hours=24&limit=60");
+      const data = await res.json();
+      const items = data.items || [];
+      chart.data.labels = items.map(i => i.created_at.slice(11));
+      chart.data.datasets[0].data = items.map(i => i.temp);
+      chart.data.datasets[1].data = items.map(i => i.hum);
+      chart.data.datasets[2].data = items.map(i => i.soil_pct);
+      chart.update();
+    }
+
+    async function loadLogs() {
+      const res = await fetch("/api/logs?limit=15");
+      const data = await res.json();
+      renderLogs(data.items || []);
+    }
+
+    function connectWS() {
+      const proto = location.protocol === "https:" ? "wss" : "ws";
+      ws = new WebSocket(`${proto}://${location.host}/ws/client`);
+
+      ws.onopen = () => {
+        const b = document.getElementById("badge-ws");
+        b.textContent = "Server: CONNECTED";
+        b.className = "px-3 py-1 rounded-full text-xs font-semibold bg-emerald-900/70 text-emerald-300";
+      };
+
+      ws.onmessage = (evt) => {
+        const msg = JSON.parse(evt.data);
+        if (msg.type === "init") {
+          renderState(msg.data);
+          renderLogs(msg.logs);
+        } else if (msg.type === "telemetry" || msg.type === "state") {
+          renderState(msg.data);
+          if (msg.saved_history) {
+            const d = msg.data;
+            chart.data.labels.push((d.last_seen || "").slice(11));
+            chart.data.datasets[0].data.push(d.temp);
+            chart.data.datasets[1].data.push(d.hum);
+            chart.data.datasets[2].data.push(d.soil_pct);
+            if (chart.data.labels.length > 60) {
+              chart.data.labels.shift();
+              chart.data.datasets.forEach(ds => ds.data.shift());
+            }
+            chart.update("none");
+          }
+          if (msg.log) loadLogs();
+        }
+      };
+
+      ws.onclose = () => {
+        const b = document.getElementById("badge-ws");
+        b.textContent = "Server: RECONNECTING...";
+        b.className = "px-3 py-1 rounded-full text-xs font-semibold bg-amber-900/70 text-amber-300";
+        setTimeout(connectWS, 2000);
+      };
+    }
+
+    initChart();
+    loadHistory();
+    connectWS();
+  </script>
+</body>
+</html>

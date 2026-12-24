@@ -1,4 +1,4 @@
-\chapter{Thiết kế phần cứng và lập trình Firmware ESP32}
+\chapter[Phần cứng và Firmware ESP32]{Thiết kế phần cứng và lập trình Firmware ESP32}
 
 \section{Lựa chọn linh kiện phần cứng}
 
@@ -36,7 +36,7 @@
 
 \section{Sơ đồ đấu nối và phân bổ chân GPIO}
 
-Trên board ESP32 NodeMCU-32S (38 chân), nhóm lựa chọn chân nối tuân thủ nghiêm ngặt các nguyên tắc phần cứng của dòng chip ESP32:
+Trên board ESP32 NodeMCU-32S (38 chân), nhóm lựa chọn chân nối tuân thủ nghiêm ngặt các nguyên tắc phần cứng của dòng chip ESP32~\cite{espressif_esp32}:
 \begin{itemize}
     \item \textbf{Dùng kênh ADC1 cho cảm biến độ ẩm đất (\texttt{GPIO 34}):} Bộ chuyển đổi ADC2 của ESP32 bị chia sẻ với ngoại vi Wi-Fi nên không thể đọc đồng thời khi bật Wi-Fi. Chân \texttt{GPIO 34} thuộc \texttt{ADC1\_CH6} (input-only) đảm bảo đọc giá trị ổn định liên tục trong khi duy trì kết nối WebSocket.
     \item \textbf{Sử dụng 2 bus I2C phần cứng độc lập:} Do cả hai màn hình OLED 0.96'' đều mang cùng địa chỉ I2C mặc định \texttt{0x3C}, ESP32 khởi tạo bus \texttt{Wire} tại \texttt{GPIO 21/22} cho OLED \#1 và bus \texttt{Wire1} tại \texttt{GPIO 16/17} cho OLED \#2 mà không cần hàn đổi điện trở địa chỉ phần cứng.
@@ -82,7 +82,6 @@ Sơ đồ đấu nối chi tiết theo đúng vị trí vật lý hai hàng châ
 
 Sau khi hoàn tất kiểm tra thông mạch và cấp nguồn thử nghiệm từng khối riêng lẻ (nguồn 5V--5A, hai màn OLED, cảm biến, mạch Relay), nhóm tiến hành lắp đặt toàn bộ linh kiện vào mô hình chậu cây thực tế. Hình~\ref{fig:hardware_real} trình bày ảnh chụp tổng thể mô hình phần cứng hoàn thiện đang hoạt động.
 
-% [CAN THAY ANH CHUP THAT]: Ghi de file images/fig_3_2_mo_hinh_phan_cung_thuc_te.png
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.92\textwidth]{images/fig_3_2_mo_hinh_phan_cung_thuc_te.png}
@@ -92,7 +91,7 @@ Sau khi hoàn tất kiểm tra thông mạch và cấp nguồn thử nghiệm t�
 
 \section{Lập trình Firmware ESP32}
 
-Firmware được tổ chức trong tệp \texttt{firmware/smart\_garden\_esp32/smart\_garden\_esp32.ino} (649 dòng mã nguồn C++ Arduino) kèm kịch bản nạp tự động 1-click \texttt{upload\_esp32.ps1}, bao gồm năm khối chức năng trọng tâm dưới đây.
+Firmware được tổ chức trong tệp \nolinkurl{firmware/smart_garden_esp32/smart_garden_esp32.ino} (649 dòng mã nguồn C++ Arduino) kèm kịch bản nạp tự động 1-click \texttt{upload\_esp32.ps1}, bao gồm năm khối chức năng trọng tâm dưới đây.
 
 \subsection{Thu thập, lọc nhiễu cảm biến và hiệu chuẩn độ ẩm đất}
 
@@ -104,16 +103,15 @@ Mỗi 2 giây (điều phối không chặn bằng \texttt{millis()} để khôn
 
 \subsection{Hiển thị đồng thời trên 2 màn hình OLED I2C độc lập}
 
-Trong hàm \texttt{setup()}, hai bus I2C phần cứng được khởi tạo đồng thời bằng \texttt{Wire.begin(21, 22)} và \texttt{Wire1.begin(16, 17)}. Việc tách hiển thị trên 2 màn hình giúp người vận hành quan sát rõ ràng tại chỗ mà không phải luân phiên chuyển trang:
+Trong hàm \texttt{setup()}, hai bus I2C phần cứng được khởi tạo đồng thời thông qua \texttt{Wire.begin(21, 22)} và \texttt{Wire1.begin(16, 17)} kết hợp thư viện \textbf{Adafruit SSD1306} và \textbf{DHT}~\cite{adafruit_ssd1306}. Việc tách hiển thị trên 2 màn hình giúp người vận hành quan sát rõ ràng tại chỗ mà không phải luân phiên chuyển trang:
 \begin{itemize}
     \item \textbf{OLED \#1 (\texttt{Wire}):} Hiển thị tiêu đề \texttt{SMART GARDEN}, trạng thái kết nối mạng \texttt{[NET]} hoặc \texttt{[OFF]}, nhiệt độ (\texttt{Temp}), độ ẩm không khí (\texttt{Hum}), độ ẩm đất (\texttt{Soil}) kèm cảnh báo \texttt{DRY}/\texttt{OK} và thanh tiến trình trực quan (progress bar). Khi ở chế độ cấu hình Wi-Fi, OLED \#1 tự chuyển sang hiển thị thông tin SSID, mật khẩu và địa chỉ \texttt{192.168.4.1}.
-    \item \textbf{OLED \#2 (\texttt{Wire1}):} Hiển thị chế độ hiện hành (\texttt{AUTO}/\texttt{MANUAL}), trạng thái \texttt{ONLINE}/\texttt{LOCAL}/\texttt{SETUP}, trạng thái bật/tắt của \texttt{PUMP (IN1)}, \texttt{FAN (IN2)}, \texttt{LED (P25)} và địa chỉ máy chủ \texttt{iot.mlem.food}.
+    \item \textbf{OLED \#2 (\texttt{Wire1}):} Hiển thị chế độ hiện hành (\texttt{AUTO}/\allowbreak{}\texttt{MANUAL}), trạng thái \texttt{ONLINE}/\allowbreak{}\texttt{LOCAL}/\allowbreak{}\texttt{SETUP}, trạng thái bật/tắt của \texttt{PUMP (IN1)}, \texttt{FAN (IN2)}, \texttt{LED (P25)} và địa chỉ máy chủ \texttt{iot.mlem.food}.
 \end{itemize}
 
-% [CAN THAY ANH CHUP THAT]: Ghi de file images/fig_3_3_hien_thi_hai_man_hinh_oled.png
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\textwidth]{images/fig_3_3_hien_thi_hai_man_hinh_oled.png}
+    \includegraphics[width=0.88\textwidth]{images/fig_3_3_hien_thi_hai_man_hinh_oled.png}
     \caption{Hiển thị đồng thời thông số cảm biến (OLED \#1) và trạng thái chấp hành (OLED \#2)}
     \label{fig:dual_oled}
 \end{figure}
@@ -122,19 +120,18 @@ Trong hàm \texttt{setup()}, hai bus I2C phần cứng được khởi tạo đ�
 
 Nhằm khắc phục bất tiện phải sửa mã nguồn và nạp lại Firmware mỗi khi đổi điểm phát Wi-Fi, nhóm sử dụng thư viện \texttt{Preferences.h} đọc/ghi cặp khóa \texttt{ssid}/\texttt{pass} trong phân vùng bộ nhớ không bay hơi Flash NVS (\texttt{wifi\_cfg}). Trước khi kết nối hoặc phát AP, hàm \texttt{scanWifiNetworks()} chủ động quét tối đa 20 mạng Wi-Fi 2.4\,GHz xung quanh kèm cường độ tín hiệu (dBm) và lưu đệm thành danh sách \texttt{<option>} HTML.
 
-Nếu chưa có Wi-Fi trong Flash, không tìm thấy SSID đã lưu, không kết nối được sau 15 giây khởi động, hoặc bị mất Wi-Fi liên tục quá 60 giây trong lúc chạy, ESP32 tự động gọi \texttt{startWifiConfigPortal()}: phát điểm truy cập \texttt{SmartGarden\_Setup} (mật khẩu \texttt{12345678}), kích hoạt máy chủ \texttt{DNSServer} chuyển hướng mọi tên miền (Captive Portal) về \texttt{http://192.168.4.1}. Sau khi người dùng chọn mạng và nhấn lưu trên điện thoại, ESP32 ghi vào Flash NVS và tự gọi \texttt{ESP.restart()} để kết nối mạng mới (Hình~\ref{fig:captive_portal}).
+Nếu chưa có Wi-Fi trong Flash, không tìm thấy SSID đã lưu, không kết nối được sau 15 giây khởi động, hoặc bị mất Wi-Fi liên tục quá 60 giây trong lúc chạy, ESP32 tự động gọi \texttt{startWifiConfigPortal()}: phát điểm truy cập \texttt{SmartGarden\_Setup} (mật khẩu \texttt{12345678}), kích hoạt máy chủ \texttt{DNSServer} chuyển hướng mọi tên miền (Captive Portal) về \texttt{http://192.168.4.1}. Khi người dùng kết nối bằng điện thoại hoặc máy tính, trình duyệt tự động mở trang cấu hình Wi-Fi; sau khi chọn mạng và nhấn lưu, ESP32 ghi vào Flash NVS và tự gọi \texttt{ESP.restart()} để kết nối mạng mới (Hình~\ref{fig:captive_portal}).
 
-% [CAN THAY ANH CHUP THAT]: Ghi de file images/fig_3_4_captive_portal_cau_hinh_wifi.png
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\textwidth]{images/fig_3_4_captive_portal_cau_hinh_wifi.png}
-    \caption{Giao diện trang Captive Portal cấu hình Wi-Fi trên ESP32 tại địa chỉ \texttt{192.168.4.1}}
+    \includegraphics[width=\textwidth]{images/fig_3_4_captive_portal_cau_hinh_wifi.png}
+    \caption{Giao diện Captive Portal cấu hình Wi-Fi trên ESP32: (a) quét Wi-Fi và nhập thông tin kết nối; (b) xác nhận lưu vào Flash NVS và tự khởi động lại}
     \label{fig:captive_portal}
 \end{figure}
 
 \subsection{Logic điều khiển AUTO (Hysteresis), bảo vệ bơm và WebSocket SSL}
 
-Hàm \texttt{runAutoLogic()} áp dụng điều khiển hai ngưỡng (Hysteresis) nhằm triệt tiêu hiện tượng đóng/ngắt Relay liên tục khi giá trị cảm biến dao động quanh một ngưỡng đơn. Đồng thời, hằng số \texttt{PUMP\_MAX\_RUN\_MS = 30000} (30 giây) đóng vai trò bộ bảo vệ phần cứng tuyệt đối: bất kể lệnh bật bơm xuất phát từ chế độ \texttt{AUTO} (mặc định mỗi đợt tưới tối đa 15 giây) hay lệnh \texttt{MANUAL} từ xa, bơm luôn được tự động ngắt khi hết thời gian an toàn \texttt{pumpOffAtMs}.
+Hàm \texttt{runAutoLogic()} áp dụng điều khiển hai ngưỡng (Hysteresis) nhằm triệt tiêu hiện tượng đóng/ngắt Relay liên tục khi giá trị cảm biến dao động quanh một ngưỡng đơn. Đồng thời, hằng số \texttt{PUMP\_MAX\_RUN\_MS = 30000} (30 giây) đóng vai trò cơ chế giới hạn thời gian chạy bơm theo từng đợt bằng phần mềm (\textit{Firmware watchdog}): mỗi đợt tưới ở chế độ \texttt{AUTO} được giới hạn tối đa 15 giây, còn ở chế độ \texttt{MANUAL} giới hạn tối đa 30 giây trước khi tự động ngắt tại mốc \texttt{pumpOffAtMs}. Lưu ý rằng cơ chế hiện tại bảo vệ ở mức Firmware theo từng đợt riêng lẻ và chưa áp đặt thời gian nghỉ bắt buộc (\textit{cooldown}) giữa hai đợt tưới liên tiếp; nếu cảm biến độ ẩm đất bị tuột khỏi đất hoặc lỗi đọc luôn dưới ngưỡng khô, vòng lặp \texttt{AUTO} kế tiếp vẫn có thể kích hoạt lại bơm (được nêu rõ tại phần Hạn chế ở Chương~7).
 
 \begin{lstlisting}[style=codestyle, caption={Đoạn mã logic điều khiển AUTO Hysteresis và bảo vệ quá thời gian máy bơm trên ESP32}]
 void runAutoLogic() {
@@ -158,4 +155,4 @@ void runAutoLogic() {
 }
 \end{lstlisting}
 
-Về tầng kết nối máy chủ, Firmware sử dụng thư viện \texttt{WebSocketsClient} thiết lập kết nối mã hóa \texttt{beginSSL("iot.mlem.food", 443, "/ws/esp32?device\_id=garden\_01\&token=...")}, bật cơ chế tự kết nối lại mỗi 5 giây (\texttt{setReconnectInterval(5000)}) và gói tin nhịp tim \texttt{enableHeartbeat(15000, 3000, 2)} để phát hiện nhanh đứt kết nối ngầm.
+Về tầng kết nối máy chủ, Firmware sử dụng thư viện \texttt{WebSocketsClient} thiết lập kết nối mã hóa \texttt{beginSSL} tới máy chủ \texttt{iot.mlem.food} (cổng \texttt{443}, đường dẫn \nolinkurl{/ws/esp32?device_id=garden_01&token=...}), bật cơ chế tự kết nối lại mỗi 5 giây (\texttt{setReconnectInterval(5000)}) và gói tin nhịp tim \texttt{enableHeartbeat(15000, 3000, 2)} để phát hiện nhanh đứt kết nối ngầm.

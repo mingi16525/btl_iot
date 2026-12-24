@@ -17,13 +17,13 @@ Từ mục tiêu bài toán đặt ra ở Chương~1, hệ thống Vườn Thôn
         \addlinespace[2pt]
         Điều khiển tự động (\texttt{AUTO}) & Tự động bật/tắt máy bơm nước theo ngưỡng độ ẩm đất (mặc định $< 35\%$ bật, $\ge 65\%$ tắt) và bật/tắt quạt tản nhiệt theo ngưỡng nhiệt độ (mặc định $> 32{,}0^\circ$C bật, $\le 29{,}0^\circ$C tắt) theo cơ chế vùng trễ Hysteresis; hoạt động độc lập tại ESP32 kể cả khi mất mạng. \\
         \addlinespace[2pt]
-        Điều khiển thủ công (\texttt{MANUAL}) & Cho phép bật/tắt từ xa máy bơm (kèm tùy chọn tưới hẹn giờ 5 giây hoặc tối đa 60 giây), quạt tản nhiệt, cụm 2 LED quang hợp và thay đổi ngưỡng \texttt{AUTO} đồng bộ từ Web Dashboard hoặc ứng dụng Android. \\
+        Điều khiển thủ công (\texttt{MANUAL}) & Cho phép bật/tắt từ xa máy bơm (hỗ trợ nút bấm nhanh 5 giây hoặc gửi tham số \texttt{duration\_s} từ 1--60 giây trên API, trong đó Firmware ESP32 luôn kẹp trần tối đa 30 giây/đợt), quạt tản nhiệt, cụm 2 LED quang hợp và thay đổi ngưỡng \texttt{AUTO} đồng bộ từ Web Dashboard hoặc ứng dụng Android. \\
         \addlinespace[2pt]
         Cấu hình Wi-Fi không cần nạp lại code & Lưu thông tin Wi-Fi vào bộ nhớ Flash NVS; tự động quét mạng 2.4GHz và phát điểm truy cập Captive Portal (\texttt{SmartGarden\_Setup}, \texttt{192.168.4.1}) nếu chưa có Wi-Fi hoặc mất mạng quá 60 giây. \\
         \addlinespace[2pt]
-        Điều khiển giọng nói Gemini & Hỗ trợ ra lệnh bằng giọng nói tiếng Việt qua Google Assistant / Gemini Routine (Deep Link \texttt{smartgarden://control?...}) và cung cấp bộ đặc tả Function Calling (\texttt{openapi\_gemini.yaml}) cho Gemini API. \\
+        Điều khiển giọng nói Gemini & Hỗ trợ ra lệnh bằng giọng nói tiếng Việt từ trợ lý ảo Gemini thông qua Extension \textbf{Google Home} kết nối giao thức Cloud-to-cloud (OAuth 2.0 + Fulfillment \texttt{SYNC}/\texttt{QUERY}/\texttt{EXECUTE}) trên máy chủ \texttt{iot.mlem.food}. \\
         \addlinespace[2pt]
-        Phi chức năng cốt lõi & Độ trễ đồng bộ lệnh thấp ($< 1$ giây qua WebSocket song công); an toàn phần cứng (giới hạn bơm tối đa 30 giây tại ESP32 và hẹn giờ dự phòng phía Server, tách nguồn 5V--5A cho tải cảm); bảo mật truyền tải TLS/WSS qua Cloudflare Tunnel và xác thực \texttt{DEVICE\_TOKEN}. \\
+        Phi chức năng cốt lõi & Độ trễ đồng bộ lệnh thấp ($< 1$ giây qua WebSocket song công); an toàn vận hành (giới hạn thời gian bơm theo từng đợt bằng Firmware tối đa 30 giây tại ESP32 kèm hẹn giờ dự phòng phía Server; tách nguồn công suất 5V--5A và diode \texttt{1N4007} cho tải cảm); bảo mật truyền tải TLS/WSS qua Cloudflare Tunnel và xác thực \texttt{DEVICE\_TOKEN}. \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -64,7 +64,7 @@ Bảng~\ref{tab:modules} trình bày chi tiết vai trò và trách nhiệm củ
         \addlinespace[2pt]
         Web Dashboard (\texttt{static/index.html}) & Giao diện web đơn trang (HTML + Tailwind CSS + Chart.js) cập nhật số liệu tức thời, điều khiển thiết bị, vẽ biểu đồ biến thiên và cấu hình ngưỡng tự động trên mọi trình duyệt. \\
         \addlinespace[2pt]
-        Flutter Android App \& Gemini AI & Ứng dụng Android cài đặt trực tiếp từ tệp \texttt{VuonThongMinh\_IoT.apk}, đồng bộ WebSocket, lắng nghe Deep Link \texttt{smartgarden://control?...} và tích hợp lệnh giọng nói trợ lý ảo Gemini. \\
+        Flutter Android App \& Gemini AI & Ứng dụng Android cài đặt từ tệp \texttt{VuonThongMinh\_IoT.apk} đồng bộ WebSocket thời gian thực, kết hợp điều khiển giọng nói qua trợ lý ảo Gemini (Extension Google Home). \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -84,11 +84,11 @@ Khác với phương pháp hỏi vòng (HTTP Polling) gây lãng phí băng thô
 
 \subsection{Hợp đồng gói tin JSON}
 
-Mọi dữ liệu trao đổi giữa ESP32, Backend và Client đều tuân thủ định dạng JSON chuẩn hóa gồm bốn loại bản tin chính:
+Mọi dữ liệu trao đổi giữa ESP32, Backend và Client đều tuân thủ định dạng JSON chuẩn hóa (được phân tích cú pháp trên vi điều khiển bằng thư viện \textbf{ArduinoJson v7}~\cite{arduinojson}) gồm bốn loại bản tin chính:
 
 \begin{itemize}
     \item \textbf{Bản tin \texttt{telemetry} (ESP32 $\rightarrow$ Server, chu kỳ 2 giây):} Mang các thông số \texttt{temp}, \texttt{hum}, \texttt{soil\_raw}, \texttt{soil\_pct}, \texttt{mode}, \texttt{uptime\_s} và trạng thái ba thiết bị chấp hành trong đối tượng \texttt{relays}.
-    \item \textbf{Bản tin \texttt{command} (Server $\rightarrow$ ESP32):} Chứa mã định danh lệnh \texttt{cmd\_id}, nguồn phát lệnh \texttt{source} (\texttt{web}, \texttt{mobile\_app}, \texttt{gemini\_deeplink}, \texttt{server\_timer}) và đối tượng \texttt{payload} chỉ định trạng thái \texttt{pump}, \texttt{fan}, \texttt{led}, \texttt{mode} và \texttt{duration\_s}.
+    \item \textbf{Bản tin \texttt{command} (Server $\rightarrow$ ESP32):} Chứa mã định danh lệnh \texttt{cmd\_id}, nguồn phát lệnh \texttt{source} (\texttt{web}, \texttt{mobile\_app}, \texttt{google\_home\_gemini}, \texttt{server\_timer}) và đối tượng \texttt{payload} chỉ định trạng thái \texttt{pump}, \texttt{fan}, \texttt{led}, \texttt{mode} và \texttt{duration\_s}.
     \item \textbf{Bản tin \texttt{config} (Server $\rightarrow$ ESP32):} Tự động gửi ngay khi ESP32 vừa kết nối lại hoặc khi người dùng cập nhật ngưỡng, giúp đồng bộ chế độ vận hành và bốn ngưỡng \texttt{soil\_dry\_pct}, \texttt{soil\_wet\_pct}, \texttt{temp\_high\_c}, \texttt{temp\_low\_c}.
     \item \textbf{Bản tin \texttt{ack} (ESP32 $\rightarrow$ Server):} Xác nhận ESP32 đã nhận và thực thi thành công \texttt{cmd\_id}, ngay sau đó kèm một gói \texttt{telemetry} cập nhật trạng thái mới nhất về các giao diện.
 \end{itemize}
@@ -102,10 +102,10 @@ Mọi dữ liệu trao đổi giữa ESP32, Backend và Client đều tuân th�
   "relays": { "pump": false, "fan": false, "led": true }
 }
 
-// 2) Server -> ESP32 (Lenh tuoi cay 5 giay tu Gemini Deep Link)
+// 2) Server -> ESP32 (Lenh tuoi cay 5 giay tu Gemini / Google Home)
 {
   "type": "command", "cmd_id": "cmd_1734452010512",
-  "source": "gemini_deeplink", "action": "set_device",
+  "source": "google_home_gemini", "action": "set_device",
   "payload": { "pump": true, "duration_s": 5, "mode": "MANUAL" }
 }
 \end{lstlisting}
@@ -146,9 +146,9 @@ Bảng~\ref{tab:tech_stack} tổng hợp toàn bộ nền tảng phần cứng, 
         \addlinespace[2pt]
         HTML5 / Tailwind / Chart.js & Chart.js 4.4.3 & Xây dựng Web Dashboard thời gian thực tương thích máy tính và điện thoại. \\
         \addlinespace[2pt]
-        Flutter \& Dart & Dart SDK \^{}3.12.2 & Phát triển ứng dụng Android Material 3 (\texttt{web\_socket\_channel}, \texttt{http}, \texttt{app\_links}, \texttt{shared\_preferences}). \\
+        Flutter \& Dart & Dart SDK \^{}3.12.2 & Phát triển ứng dụng Android Material 3 (\texttt{web\_socket\_channel}, \texttt{http}, \texttt{shared\_preferences}). \\
         \addlinespace[2pt]
-        Google Gemini / Assistant & Deep Link \& Gemini 2.5 Flash & Điều khiển vườn bằng giọng nói tiếng Việt qua Routine Deep Link và đặc tả OpenAPI Function Calling. \\
+        Google Home \& Gemini & Cloud-to-cloud (OAuth 2.0) & Kết nối 5 thiết bị vườn vào Google Home để điều khiển và truy vấn cảm biến bằng giọng nói tiếng Việt qua Extension của Gemini. \\
         \bottomrule
     \end{tabularx}
 \end{table}
